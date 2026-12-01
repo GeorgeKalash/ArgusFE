@@ -1,12 +1,11 @@
 import { Grid } from '@mui/material'
 import * as yup from 'yup'
-import FormShell from '@argus/shared-ui/src/components/Shared/FormShell'
 import ResourceComboBox from '@argus/shared-ui/src/components/Shared/ResourceComboBox'
-import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
 import { ManufacturingRepository } from '@argus/repositories/src/repositories/ManufacturingRepository'
 import { useForm } from '@argus/shared-hooks/src/hooks/form'
 import { VertLayout } from '@argus/shared-ui/src/components/Layouts/VertLayout'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
+import Form from '@argus/shared-ui/src/components/Shared/Form'
 
 export default function AssignBatchForm({ labels, maxAccess, onSave, window }) {
   const { formik } = useForm({
@@ -24,7 +23,7 @@ export default function AssignBatchForm({ labels, maxAccess, onSave, window }) {
   })
 
   return (
-    <FormShell resourceId={ResourceIds.OpenProductionOrder} form={formik} maxAccess={maxAccess} editMode={false}>
+    <Form onSave={formik.handleSubmit} maxAccess={maxAccess}>
       <VertLayout>
         <Grow>
           <Grid container spacing={2}>
@@ -49,6 +48,6 @@ export default function AssignBatchForm({ labels, maxAccess, onSave, window }) {
           </Grid>
         </Grow>
       </VertLayout>
-    </FormShell>
+    </Form>
   )
 }

@@ -37,6 +37,7 @@ const OpenProductionOrder = () => {
       groupId: null,
       collectionId: null,
       batchId: null,
+      metalId: null,
       items: []
     },
     onSubmit: async obj => {
@@ -62,17 +63,10 @@ const OpenProductionOrder = () => {
     }
   })
 
-  const buildParams = filters =>
-    `_brandId=${filters.brandId || 0}` +
-    `&_categoryId=${filters.categoryId || 0}` +
-    `&_groupId=${filters.groupId || 0}` +
-    `&_collectionId=${filters.collectionId || 0}` +
-    `&_batchId=${filters.batchId || 0}`
-
   async function getData(filters = formik.values) {
     const result = await getRequest({
       extension: ManufacturingRepository.ProductionOrder.open,
-      parameters: `_brandId=${filters.brandId || 0}&_categoryId=${filters.categoryId || 0}&_groupId=${filters.groupId || 0}&_collectionId=${filters.collectionId || 0}&_batchId=${filters.batchId || 0}`
+      parameters: `_brandId=${filters.brandId || 0}&_categoryId=${filters.categoryId || 0}&_groupId=${filters.groupId || 0}&_collectionId=${filters.collectionId || 0}&_batchId=${filters.batchId || 0}&_metalId=${filters.metalId || 0}`
     })
 
     const res = result?.list?.map((item, index) => ({
@@ -95,12 +89,10 @@ const OpenProductionOrder = () => {
   const checkedItems = formik.values.items?.filter(item => item.isChecked) || []
   const hasChecked = checkedItems.length > 0
 
-  const mapKeys = items => items.map(({ poId, seqNo }) => ({ poId, seqNo }))
-
   async function assignBatch(batchId) {
     await postRequest({
       extension: ManufacturingRepository.ProductionBatch.assign,
-      record: JSON.stringify({ batchId, items: mapKeys(checkedItems) })
+      record: JSON.stringify({ batchId, items: formik.values.items?.filter(item => item.isChecked).map(({ id, isChecked, ...item }) => item) || [] })
     })
 
     toast.success(platformLabels.Updated)
@@ -108,14 +100,6 @@ const OpenProductionOrder = () => {
   }
 
   function openAssignBatch() {
-    if (!hasChecked) {
-      stackError({
-        message: platformLabels.checkItemsBeforeAppend
-      })
-
-      return
-    }
-
     stack({
       Component: AssignBatchForm,
       props: {
@@ -130,14 +114,6 @@ const OpenProductionOrder = () => {
   }
 
   async function unassignBatch() {
-    if (!hasChecked) {
-      stackError({
-        message: platformLabels.checkItemsBeforeAppend
-      })
-
-      return
-    }
-
     await assignBatch(null)
   }
 
@@ -156,8 +132,7 @@ const OpenProductionOrder = () => {
             ...item,
             isChecked: checked,
             producedNowQty: checked ? item.balancePcs * item.itemWeight : 0,
-            producedNowPcs: checked ? item.balancePcs : 0,
-            jobCount: 1
+            producedNowPcs: checked ? item.balancePcs : 0
           }))
           formik.setFieldValue('items', items)
         }
@@ -166,8 +141,7 @@ const OpenProductionOrder = () => {
       async onChange({ row: { update, newRow } }) {
         update({
           producedNowQty: newRow.isChecked ? newRow.balancePcs * newRow.itemWeight : 0,
-          producedNowPcs: newRow.isChecked ? newRow.balancePcs : 0,
-          jobCount: 1
+          producedNowPcs: newRow.isChecked ? newRow.balancePcs : 0
         })
       }
     },
@@ -195,6 +169,18 @@ const OpenProductionOrder = () => {
       component: 'textfield',
       label: labels.name,
       name: 'itemName',
+      props: { readOnly: true }
+    },
+    {
+      component: 'textfield',
+      label: labels.batchRef,
+      name: 'batchRef',
+      props: { readOnly: true }
+    },
+    {
+      component: 'textfield',
+      label: labels.productionBatch,
+      name: 'batchName',
       props: { readOnly: true }
     },
     {
@@ -233,19 +219,6 @@ const OpenProductionOrder = () => {
       label: labels.balance,
       name: 'balance',
       props: { readOnly: true, decimalScale: 2 }
-    },
-    {
-      component: 'numberfield',
-      label: labels.jobCount,
-      name: 'jobCount',
-      updateOn: 'blur',
-      defaultValue: 1,
-      propsReducer({ row, props }) {
-        return { ...props, readOnly: !row.isChecked }
-      },
-      async onChange({ row: { update, newRow } }) {
-       update({ jobCount: Math.max(newRow.jobCount, 1) })
-      }
     },
     {
       component: 'numberfield',
@@ -332,7 +305,7 @@ const OpenProductionOrder = () => {
       <VertLayout>
         <Fixed>
           <Grid container spacing={2} sx={{ p: 2 }}>
-            <Grid item xs={12} sm={6} md={2.4}>
+            <Grid item xs={4}>
               <ResourceComboBox
                 endpointId={InventoryRepository.Category.qry}
                 parameters='_pagesize=30&_startAt=0&_name='
@@ -344,6 +317,7 @@ const OpenProductionOrder = () => {
                   { key: 'caRef', value: 'Reference' },
                   { key: 'name', value: 'Name' }
                 ]}
+                displayFieldWidth={1.5}
                 values={formik.values}
                 maxAccess={access}
                 onChange={(_, newValue) => {
@@ -354,7 +328,7 @@ const OpenProductionOrder = () => {
               />
             </Grid>
 
-            <Grid item xs={12} sm={6} md={2.4}>
+            <Grid item xs={4}>
               <ResourceComboBox
                 endpointId={InventoryRepository.Brands.qry}
                 name='brandId'
@@ -365,6 +339,7 @@ const OpenProductionOrder = () => {
                   { key: 'reference', value: 'Reference' },
                   { key: 'name', value: 'Name' }
                 ]}
+                displayFieldWidth={1.5}
                 values={formik.values}
                 maxAccess={access}
                 onChange={(_, newValue) => {
@@ -374,18 +349,16 @@ const OpenProductionOrder = () => {
                 }}
               />
             </Grid>
-
-            <Grid item xs={12} sm={6} md={2.4}>
+            <Grid item xs={4}>
               <ResourceComboBox
                 endpointId={InventoryRepository.Group.qry}
                 parameters='_startAt=0&_pageSize=1000'
                 values={formik.values}
-                name='itemGroupId'
+                name='groupId'
                 label={labels.itemGroup}
                 valueField='recordId'
                 maxAccess={access}
                 displayField={['reference', 'name']}
-                displayFieldWidth={1}
                 columnsInDropDown={[
                   { key: 'reference', value: 'Reference' },
                   { key: 'name', value: 'Name' }
@@ -398,7 +371,7 @@ const OpenProductionOrder = () => {
               />
             </Grid>
 
-            <Grid item xs={12} sm={6} md={2.4}>
+            <Grid item xs={4}>
               <ResourceComboBox
                 endpointId={InventoryRepository.Collections.qry}
                 name='collectionId'
@@ -409,6 +382,7 @@ const OpenProductionOrder = () => {
                   { key: 'reference', value: 'Reference' },
                   { key: 'name', value: 'Name' }
                 ]}
+                displayFieldWidth={1.5}
                 values={formik.values}
                 maxAccess={access}
                 onChange={(_, newValue) => {
@@ -418,8 +392,7 @@ const OpenProductionOrder = () => {
                 }}
               />
             </Grid>
-
-            <Grid item xs={12} sm={6} md={2.4}>
+            <Grid item xs={4}>
               <ResourceComboBox
                 endpointId={ManufacturingRepository.ProductionBatch.qry}
                 name='batchId'
@@ -430,12 +403,30 @@ const OpenProductionOrder = () => {
                   { key: 'reference', value: 'Reference' },
                   { key: 'name', value: 'Name' }
                 ]}
+                displayFieldWidth={1.5}
                 values={formik.values}
                 maxAccess={access}
                 onChange={(_, newValue) => {
                   const batchId = newValue?.recordId || null
                   formik.setFieldValue('batchId', batchId)
                   getData({ ...formik.values, batchId })
+                }}
+              />
+            </Grid>
+            
+            <Grid item xs={4}>
+              <ResourceComboBox
+                endpointId={InventoryRepository.Metals.qry}
+                name='metalId'
+                label={labels.metal}
+                valueField='recordId'
+                displayField='reference'
+                values={formik.values}
+                maxAccess={access}
+                onChange={(_, newValue) => {
+                  const metalId = newValue?.recordId || null
+                  formik.setFieldValue('metalId', metalId)
+                  getData({ ...formik.values, metalId })
                 }}
               />
             </Grid>

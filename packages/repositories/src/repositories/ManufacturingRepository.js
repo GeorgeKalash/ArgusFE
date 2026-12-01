@@ -559,11 +559,11 @@ export const ManufacturingRepository = {
     qry: service + 'qryWCWF',
   },
   ProductionBatch: {
-    qry: service + 'qryBAT',
+    page: service + 'pageBAT',
     get: service + 'getBAT',
     set: service + 'setBAT',
     del: service + 'delBAT',
-    page: service + 'pageBAT',
+    qry: service + 'qryBAT',
     assign: service + 'assignBAT'
-  },
+  }
 }
