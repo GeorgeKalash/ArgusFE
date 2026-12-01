@@ -557,5 +557,11 @@ export const ManufacturingRepository = {
   WorkCenterWorkForce: {
     set2: service + 'set2WCWF',
     qry: service + 'qryWCWF',
+  },
+  ProductionBatch: {
+    page: service + 'pageBAT',
+    get: service + 'getBAT',
+    set: service + 'setBAT',
+    del: service + 'delBAT',
   }
 }

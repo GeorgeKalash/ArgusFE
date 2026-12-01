@@ -690,6 +690,7 @@ export const ResourceIds = {
   FixingPurchaseCancellation: 38307,
   PVECostCenters: 31633,
   POECostCenters: 31632,
+  ProductionBatch: 42148,
 
   // GL
   GLSalesInvoice: 51604,
