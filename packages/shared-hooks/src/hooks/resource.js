@@ -59,28 +59,24 @@ export function useResourceQuery({
     labels,
     query: query,
     search(value) {
-      const trimmed = value.trim()
-
-      if (trimmed === searchValue) {
+      if (value === searchValue) {
         query.refetch()
       } else {
-        setSearchValue(trimmed)
+        setSearchValue(value)
       }
     },
     filterBy(name, value, report) {
-      const trimmed = value.trim() 
-
       !autoLoad && setAutoload(true)
-      if (trimmed === filters[name]) {
+      if (value === filters[name]) {
         query.refetch()
       } else if (report || name === 'params') {
         setFilters({
-          [name]: trimmed
+          [name]: value
         })
       } else {
         setFilters({
           ...filters,
-          [name]: trimmed
+          [name]: value
         })
       }
       if (isdisabled) setIsDisabled(false)
