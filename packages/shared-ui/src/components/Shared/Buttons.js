@@ -771,5 +771,19 @@ export const getButtons = platformLabels => [
     color: '#01a437',
     image: 'file.png',
     main: false
-  }
+  },
+  {
+    key: 'assignBatch',
+    label: platformLabels.AssignBatch,
+    color: '#4eb558',
+    image: 'apply.png',
+    main: false
+  },
+  {
+    key: 'unassignBatch',
+    label: platformLabels.UnassignBatch,
+    color: '#A02F13',
+    image: 'cancelWhite.png',
+    main: false
+  },
 ]
