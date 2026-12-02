@@ -1,36 +1,49 @@
-import { useState } from 'react'
-import { Button, Box } from '@mui/material'
-import toast from 'react-hot-toast'
+import { useContext, useState } from 'react'
+import { Button, Box, IconButton } from '@mui/material'
+import Image from 'next/image'
 import Table from '@argus/shared-ui/src/components/Shared/Table'
+import { RequestsContext } from '@argus/shared-providers/src/providers/RequestsContext'
 import { VertLayout } from '@argus/shared-ui/src/components/Layouts/VertLayout'
 import { Fixed } from '@argus/shared-ui/src/components/Layouts/Fixed'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
 import ComponentsForm from './Forms/ComponentsForm'
-
-const labels = {
-  rawMaterial: 'Raw Material',
-  replacement: 'Replacement',
-  required: 'Required',
-  available: 'Available',
-  shortage: 'Shortage',
-  components: 'Components',
-  replacements: 'Replacements'
-}
+import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
+import { useResourceQuery } from '@argus/shared-hooks/src/hooks/resource'
+import { ManufacturingRepository } from '@argus/repositories/src/repositories/ManufacturingRepository'
 
 const OpenProductionOrders = () => {
   const { stack } = useWindow()
+  const { getRequest } = useContext(RequestsContext)
 
-  const [selections, setSelections] = useState({ RM3: ['RM3-001'] })
+  async function fetchGridData() {
+    return await getRequest({
+      extension: ManufacturingRepository.OpenPORawMaterial.qry,
+      parameters: `_rmId=0`
+    })
+  }
+
+  const {
+      query: { data },
+      labels,
+      access,
+      refetch
+    } = useResourceQuery({
+      queryFn: fetchGridData,
+      endpointId: ManufacturingRepository.OpenPORawMaterial.qry,
+      datasetId: ResourceIds.OpenPORawMaterial
+    })
+
+  //const [selections, setSelections] = useState({ RM3: ['RM3-001'] })
 
 
   const openComponents = row => {
     stack({
       Component: ComponentsForm,
-      props: { rm: row.rm },
+      props: { row: row, labels: labels, maxAccess: access },
       width: 700,
       height: 420,
-      title: `${labels.components} - ${row.rm}`
+      title: `${labels.components} - ${row.rmSku}`
     })
   }
 
@@ -42,26 +55,58 @@ const OpenProductionOrders = () => {
   }
 
   const columns = [
-    { field: 'rm', headerName: labels.rawMaterial, flex: 1 },
-    { field: 'replacement', headerName: labels.replacement, flex: 1.5 },
-    { field: 'required', headerName: labels.required, flex: 1, type: 'number' },
-    { field: 'available', headerName: labels.available, flex: 1, type: 'number' },
-    { field: 'shortage', headerName: labels.shortage, flex: 1, type: 'number' },
+    { field: 'rmSku', headerName: labels.rawMaterial, flex: 1 },
+    { field: 'rmName', headerName: labels.rawMaterial, flex: 1 },
+    { field: 'appliedRMSku', headerName: labels.replacement, flex: 1 },
+    { field: 'appliedRMName', headerName: labels.replacement, flex: 1 },
+    { field: 'qty', headerName: labels.required, flex: 0.5, type: 'number' },
+    { field: 'onHand', headerName: labels.available, flex: 0.5, type: 'number' },
+    { field: 'shortage', headerName: labels.shortage, flex: 0.5, type: 'number' },
     {
-      field: 'actions',
-      headerName: '',
-      flex: 1.6,
-      sortable: false,
-      renderCell: params => (
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button size='small' variant='outlined' onClick={() => openComponents(params.row)}>
-            {labels.components}
-          </Button>
-          <Button size='small' variant='contained' onClick={() => openReplacements(params.row)}>
-            {labels.replacements}
-          </Button>
-        </Box>
-      )
+      field: 'components',
+      headerName: labels.components,
+      flex: 0.5,
+      cellRenderer: row => {
+        return (
+          <Box display='flex' justifyContent='center' alignItems='center' height='100%'>
+            <IconButton
+              size='small'
+              onClick={() =>
+                openComponents(row?.data)
+              }
+            >
+              <Image
+                src='/images/buttonsIcons/open-external.png'
+                width={18}
+                height={18}
+              />
+            </IconButton>
+          </Box>
+        )
+      }
+    },
+    {
+      field: 'replacements',
+      headerName: labels.replacements,
+      flex: 0.5,
+      cellRenderer: row => {
+        return (
+          <Box display='flex' justifyContent='center' alignItems='center' height='100%'>
+            <IconButton
+              size='small'
+              onClick={() =>
+                openReplacements(row?.data)
+              }
+            >
+              <Image
+                src='/images/buttonsIcons/open-external.png'
+                width={18}
+                height={18}
+              />
+            </IconButton>
+          </Box>
+        )
+      }
     }
   ]
 
@@ -72,10 +117,12 @@ const OpenProductionOrders = () => {
         <Table
           name='table'
           columns={columns}
-          gridData={{ list: rows, count: rows.length }}
+          gridData={data}
           rowId={['recordId']}
           pageSize={50}
-          maxAccess={{}}
+          paginationType='client'
+          refetch={refetch}
+          maxAccess={access}
         />
       </Grow>
     </VertLayout>

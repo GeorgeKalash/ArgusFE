@@ -526,6 +526,9 @@ export const ManufacturingRepository = {
     preview: service + 'previewPR',
     preview2: service + 'previewPR2',
   },
+  OpenPORawMaterial: {
+    qry: service + 'qryOPORM',
+  },
   WorkCenterGroups: {
     get: service + 'getWCG',
     set: service + 'setWCG',
