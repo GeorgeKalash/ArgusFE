@@ -1234,7 +1234,7 @@ export default function PurchaseTransactionForm({ recordId, functionId, window }
         ...formik.values,
         recordId: puTrxHeader.recordId || null,
         dtId: puTrxHeader.dtId || null,
-        disableSKULookup: doctypeInfo?.disableSKULookup || false,
+        disableSKULookup: doctypeInfo?.record?.disableSKULookup || false, 
         installments: puTrxInstallments?.map((installment, index) => {
           return {
             ...installment,
@@ -1245,7 +1245,7 @@ export default function PurchaseTransactionForm({ recordId, functionId, window }
         header: {
           ...formik.values.header,
           ...puTrxHeader,
-          postMetalToFinancials: doctypeInfo?.postMetalToFinancials ?? false,
+          postMetalToFinancials: doctypeInfo?.record?.postMetalToFinancials ?? false,
           amount: roundTo(puTrxHeader?.amount),
           currentDiscount:
             puTrxHeader?.tdType == 1 || puTrxHeader?.tdType == null ? puTrxHeader?.tdAmount : puTrxHeader?.tdPct,
