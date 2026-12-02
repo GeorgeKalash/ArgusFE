@@ -563,5 +563,7 @@ export const ManufacturingRepository = {
     get: service + 'getBAT',
     set: service + 'setBAT',
     del: service + 'delBAT',
+    qry: service + 'qryBAT',
+    variety: service + 'varietyBAT'
   }
 }
