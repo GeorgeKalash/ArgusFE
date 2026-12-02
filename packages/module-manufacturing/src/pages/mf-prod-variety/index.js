@@ -20,6 +20,14 @@ const ProdVariety = () => {
     datasetId: ResourceIds.ProductionVariety
   })
 
+  const sections = [
+    { name: 'categories', title: labels.category },
+    { name: 'groups', title: labels.itemGroup },
+    { name: 'collections', title: labels.collection },
+    { name: 'brands', title: labels.brand },
+    { name: 'metals', title: labels.metal }
+  ]
+
   const { formik } = useForm({
     maxAccess: access,
     initialValues: {
@@ -57,15 +65,25 @@ const ProdVariety = () => {
     formik.setValues({
       ...formik.values,
       batchId,
-      categories: (pack?.categories ?? []).map((row, index) => ({ ...row, id: index + 1 })),
-      groups: (pack?.groups ?? []).map((row, index) => ({ ...row, id: index + 1 })),
-      collections: (pack?.collections ?? []).map((row, index) => ({ ...row, id: index + 1 })),
-      brands: (pack?.brands ?? []).map((row, index) => ({ ...row, id: index + 1 })),
-      metals: (pack?.metals ?? []).map((row, index) => ({ ...row, id: index + 1 }))
+      ...Object.fromEntries(
+        sections.map(({ name }) => [name, (pack?.[name] ?? []).map((row, index) => ({ ...row, id: index + 1 }))])
+      )
     })
   }
 
   const columns = [
+    {
+      component: 'textfield',
+      label: labels.reference,
+      name: 'reference',
+      props: { readOnly: true }
+    },
+    {
+      component: 'textfield',
+      label: labels.name,
+      name: 'name',
+      props: { readOnly: true }
+    },
     {
       component: 'numberfield',
       label: labels.qty,
@@ -115,76 +133,22 @@ const ProdVariety = () => {
         </Fixed>
         <Grow>
           <Grid container spacing={2} sx={{ display: 'flex', flex: 1, p: 2 }}>
-            <Grid item xs={6} sx={{ display: 'flex', height: 200 }}>
-              <FieldSet title={labels.category}>
-                <DataGrid
-                  onChange={value => formik.setFieldValue('categories', value)}
-                  value={formik.values.categories || []}
-                  columns={columns}
-                  name='categories'
-                  allowDelete={false}
-                  allowAddNewLine={false}
-                  disabled={true}
-                  maxAccess={access}
-                />
-              </FieldSet>
-            </Grid>
-            <Grid item xs={6} sx={{ display: 'flex', height: 200 }}>
-              <FieldSet title={labels.itemGroup}>
-                <DataGrid
-                  onChange={value => formik.setFieldValue('groups', value)}
-                  value={formik.values.groups || []}
-                  columns={columns}
-                  name='groups'
-                  allowDelete={false}
-                  allowAddNewLine={false}
-                  disabled={true}
-                  maxAccess={access}
-                />
-              </FieldSet>
-            </Grid>
-            <Grid item xs={6} sx={{ display: 'flex', height: 200 }}>
-              <FieldSet title={labels.collection}>
-                <DataGrid
-                  onChange={value => formik.setFieldValue('collections', value)}
-                  value={formik.values.collections || []}
-                  columns={columns}
-                  name='collections'
-                  allowDelete={false}
-                  allowAddNewLine={false}
-                  disabled={true}
-                  maxAccess={access}
-                />
-              </FieldSet>
-            </Grid>
-            <Grid item xs={6} sx={{ display: 'flex', height: 200 }}>
-              <FieldSet title={labels.brand}>
-                <DataGrid
-                  onChange={value => formik.setFieldValue('brands', value)}
-                  value={formik.values.brands || []}
-                  columns={columns}
-                  name='brands'
-                  allowDelete={false}
-                  allowAddNewLine={false}
-                  disabled={true}
-                  maxAccess={access}
-                />
-              </FieldSet>
-            </Grid>
-            <Grid item xs={6} sx={{ display: 'flex', height: 200 }}>
-              <FieldSet title={labels.metal}>
-                <DataGrid
-                  onChange={value => formik.setFieldValue('metals', value)}
-                  value={formik.values.metals || []}
-                  columns={columns}
-                  name='metals'
-                  allowDelete={false}
-                  allowAddNewLine={false}
-                  disabled={true}
-                  maxAccess={access}
-                />
-              </FieldSet>
-            </Grid>
+            {sections.map(({ name, title }) => (
+              <Grid item xs={6} key={name} sx={{ display: 'flex', height: 200 }}>
+                <FieldSet title={title}>
+                  <DataGrid
+                    onChange={value => formik.setFieldValue(name, value)}
+                    value={formik.values[name] || []}
+                    columns={columns}
+                    name={name}
+                    allowDelete={false}
+                    allowAddNewLine={false}
+                    disabled={true}
+                    maxAccess={access}
+                  />
+                </FieldSet>
+              </Grid>
+            ))}
           </Grid>
         </Grow>
       </VertLayout>
