@@ -57,7 +57,7 @@ const ProductionOrder = () => {
       type: 'date'
     },
     {
-      field: 'periodTitleName',
+      field: 'periodName',
       headerName: labels.orderPeriod,
       flex: 1
     },
