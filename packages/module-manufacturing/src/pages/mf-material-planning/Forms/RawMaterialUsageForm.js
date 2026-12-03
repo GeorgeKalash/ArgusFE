@@ -1,9 +1,12 @@
 import { useContext, useEffect, useState } from 'react'
+import { Grid } from '@mui/material'
 import Table from '@argus/shared-ui/src/components/Shared/Table'
 import { VertLayout } from '@argus/shared-ui/src/components/Layouts/VertLayout'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
+import { Fixed } from '@argus/shared-ui/src/components/Layouts/Fixed'
 import { RequestsContext } from '@argus/shared-providers/src/providers/RequestsContext'
 import { ManufacturingRepository } from '@argus/repositories/src/repositories/ManufacturingRepository'
+import CustomNumberField from '@argus/shared-ui/src/components/Inputs/CustomNumberField'
 
 export default function RawMaterialUsageForm({ labels, maxAccess, row }) {
   const { getRequest } = useContext(RequestsContext)
@@ -21,6 +24,8 @@ export default function RawMaterialUsageForm({ labels, maxAccess, row }) {
     fetchGridData().then(setData)
   }, [])
 
+  const totalOldQty = (data?.list || []).reduce((sum, item) => sum + (parseFloat(item.oldQty) || 0), 0)
+  const totalNewQty = (data?.list || []).reduce((sum, item) => sum + (parseFloat(item.newQty) || 0), 0)
 
   const columns = [
     { field: 'sku', headerName: labels.sku, flex: 1 },
@@ -43,6 +48,28 @@ export default function RawMaterialUsageForm({ labels, maxAccess, row }) {
           pagination={false}
         />
       </Grow>
+      <Fixed>
+        <Grid container spacing={2} justifyContent='flex-end' p={2}>
+          <Grid item xs={2.5}>
+            <CustomNumberField
+              name='totalOldQty'
+              label={labels.totalOldQty}
+              value={totalOldQty}
+              maxAccess={maxAccess}
+              readOnly
+            />
+          </Grid>
+          <Grid item xs={2.5}>
+            <CustomNumberField
+              name='totalNewQty'
+              label={labels.totalNewQty}
+              value={totalNewQty}
+              maxAccess={maxAccess}
+              readOnly
+            />
+          </Grid>
+        </Grid>
+      </Fixed>
     </VertLayout>
   )
 }

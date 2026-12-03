@@ -559,5 +559,8 @@ export const ManufacturingRepository = {
   },
   RawMaterialUsageRow: {
     qry: service + 'qryRMU'
+  },
+  RawMaterialReplacement: {
+    qry: service + 'qryRPA'
   }
 }
