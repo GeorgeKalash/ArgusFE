@@ -556,5 +556,8 @@ export const ManufacturingRepository = {
   WorkCenterWorkForce: {
     set2: service + 'set2WCWF',
     qry: service + 'qryWCWF',
+  },
+  RawMaterialUsageRow: {
+    qry: service + 'qryRMU'
   }
 }

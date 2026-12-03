@@ -7,7 +7,7 @@ import { VertLayout } from '@argus/shared-ui/src/components/Layouts/VertLayout'
 import { Fixed } from '@argus/shared-ui/src/components/Layouts/Fixed'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
-import ComponentsForm from './Forms/ComponentsForm'
+import RawMaterialUsageForm from './Forms/RawMaterialUsageForm'
 import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
 import { useResourceQuery } from '@argus/shared-hooks/src/hooks/resource'
 import { ManufacturingRepository } from '@argus/repositories/src/repositories/ManufacturingRepository'
@@ -37,13 +37,13 @@ const OpenProductionOrders = () => {
   //const [selections, setSelections] = useState({ RM3: ['RM3-001'] })
 
 
-  const openComponents = row => {
+  const openRmUsage = row => {
     stack({
-      Component: ComponentsForm,
+      Component: RawMaterialUsageForm,
       props: { row: row, labels: labels, maxAccess: access },
       width: 700,
       height: 420,
-      title: `${labels.components} - ${row.rmSku}`
+      title: `${labels.rmUsage} - ${row.rmSku}`
     })
   }
 
@@ -63,8 +63,8 @@ const OpenProductionOrders = () => {
     { field: 'onHand', headerName: labels.available, flex: 0.5, type: 'number' },
     { field: 'shortage', headerName: labels.shortage, flex: 0.5, type: 'number' },
     {
-      field: 'components',
-      headerName: labels.components,
+      field: 'RMUsage',
+      headerName: labels.rmUsage,
       flex: 0.5,
       cellRenderer: row => {
         return (
@@ -72,7 +72,7 @@ const OpenProductionOrders = () => {
             <IconButton
               size='small'
               onClick={() =>
-                openComponents(row?.data)
+                openRmUsage(row?.data)
               }
             >
               <Image
