@@ -569,5 +569,9 @@ export const ManufacturingRepository = {
     qry: service + 'qryBAT',
     variety: service + 'varietyBAT',
     assign: service + 'assignBAT'
+  },
+  RawMaterialSite: {
+    qry: service + 'qryRMS',
+    set2: service + 'set2RMS'
   }
 }
