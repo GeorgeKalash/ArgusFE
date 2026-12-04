@@ -12,6 +12,7 @@ import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
 import { useResourceQuery } from '@argus/shared-hooks/src/hooks/resource'
 import { ManufacturingRepository } from '@argus/repositories/src/repositories/ManufacturingRepository'
 import RawMaterialReplacementForm from './Forms/RawMaterialReplacementForm'
+import { roundTo } from '@argus/shared-domain/src/lib/numberField-helper'
 
 const OpenProductionOrders = () => {
   const { stack } = useWindow()
@@ -27,25 +28,22 @@ const OpenProductionOrders = () => {
       const qty = parseFloat(item.qty) || 0
       const onHand = parseFloat(item.onHand) || 0
 
-      return { ...item, shortage: qty > onHand ? qty - onHand : 0 }
+      return { ...item, shortage: qty > onHand ? roundTo(qty - onHand) : 0 }
     })
 
     return response
   }
 
   const {
-      query: { data },
-      labels,
-      access,
-      refetch
-    } = useResourceQuery({
-      queryFn: fetchGridData,
-      endpointId: ManufacturingRepository.OpenPORawMaterial.qry,
-      datasetId: ResourceIds.OpenPORawMaterial
-    })
-
-  //const [selections, setSelections] = useState({ RM3: ['RM3-001'] })
-
+    query: { data },
+    labels,
+    access,
+    refetch
+  } = useResourceQuery({
+    queryFn: fetchGridData,
+    endpointId: ManufacturingRepository.OpenPORawMaterial.qry,
+    datasetId: ResourceIds.OpenPORawMaterial
+  })
 
   const openRmUsage = row => {
     stack({
@@ -63,8 +61,7 @@ const OpenProductionOrders = () => {
       props: {
         row,
         labels,
-        maxAccess: access,
-        onSave: (parentRow, selected) => console.log(parentRow, selected)
+        maxAccess: access
       },
       width: 650,
       height: 480,

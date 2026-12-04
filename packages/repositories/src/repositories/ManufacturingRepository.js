@@ -528,6 +528,7 @@ export const ManufacturingRepository = {
   },
   OpenPORawMaterial: {
     qry: service + 'qryOPORM',
+    set2: service + 'set2OPORM'
   },
   WorkCenterGroups: {
     get: service + 'getWCG',

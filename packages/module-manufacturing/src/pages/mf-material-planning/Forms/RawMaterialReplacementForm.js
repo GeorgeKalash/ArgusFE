@@ -1,6 +1,7 @@
 import { useContext, useEffect } from 'react'
 import * as yup from 'yup'
 import { Grid } from '@mui/material'
+import toast from 'react-hot-toast'
 import Form from '@argus/shared-ui/src/components/Shared/Form'
 import { DataGrid } from '@argus/shared-ui/src/components/Shared/DataGrid'
 import { VertLayout } from '@argus/shared-ui/src/components/Layouts/VertLayout'
@@ -12,9 +13,16 @@ import { useForm } from '@argus/shared-hooks/src/hooks/form'
 import { RequestsContext } from '@argus/shared-providers/src/providers/RequestsContext'
 import { ManufacturingRepository } from '@argus/repositories/src/repositories/ManufacturingRepository'
 import { roundTo } from '@argus/shared-domain/src/lib/numberField-helper'
+import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
+import { useInvalidate } from '@argus/shared-hooks/src/hooks/resource'
 
-export default function RawMaterialReplacementForm({ labels, maxAccess, row, onSave, window }) {
-  const { getRequest } = useContext(RequestsContext)
+export default function RawMaterialReplacementForm({ labels, maxAccess, row, window }) {
+  const { getRequest, postRequest } = useContext(RequestsContext)
+  const { platformLabels } = useContext(ControlContext)
+
+  const invalidate = useInvalidate({
+    endpointId: ManufacturingRepository.OpenPORawMaterial.qry
+  })
 
   const required = parseFloat(row?.qty) || 0
   const available = parseFloat(row?.onHand) || 0
@@ -30,6 +38,9 @@ export default function RawMaterialReplacementForm({ labels, maxAccess, row, onS
             qty: yup
               .number()
               .nullable()
+              .test('qty-required', function (value) {
+                return !this.parent.checked || (parseFloat(value) || 0) > 0
+              })
               .test('qty-within-available', function (value) {
                 const { checked, onhand } = this.parent
 
@@ -38,10 +49,32 @@ export default function RawMaterialReplacementForm({ labels, maxAccess, row, onS
           })
         )
     }),
-    onSubmit: values => {
+    onSubmit: async values => {
       if (exceeded) return
 
-      onSave?.(row, values.replacements.filter(item => item.checked))
+      const selected = values.replacements.filter(item => item.checked)
+
+      const items = selected.map(item => ({
+        rmId: row.rmId,
+        seqNo: 0,
+        appliedRMId: item.itemId,
+        qty: parseFloat(item.qty)
+      }))
+
+      const itemsTotal = selected.reduce((sum, item) => sum + (parseFloat(item.qty) || 0), 0)
+
+      await postRequest({
+        extension: ManufacturingRepository.OpenPORawMaterial.set2,
+        record: JSON.stringify({
+          rmId: row.rmId,
+          seqNo: row.seqNo,
+          qty: required - itemsTotal,
+          items
+        })
+      })
+
+      toast.success(platformLabels.Edited)
+      invalidate()
       window.close()
     }
   })
@@ -76,6 +109,7 @@ export default function RawMaterialReplacementForm({ labels, maxAccess, row, onS
   const columns = [
     {
       component: 'checkbox',
+      flex: 0.3,
       label: ' ',
       name: 'checked',
       async onChange({ row: { update, newRow } }) {
