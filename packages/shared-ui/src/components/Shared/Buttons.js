@@ -604,6 +604,13 @@ export const getButtons = platformLabels => [
     main: false
   },
   {
+    key: 'GenerateRM',
+    label: platformLabels.generateRM,
+    color: '#D3D3D3',
+    image: 'generate2.png',
+    main: false
+  },
+  {
     key: 'GenerateSerialsLots',
     label: platformLabels.GenerateSerials,
     color: '#D3D3D3',
