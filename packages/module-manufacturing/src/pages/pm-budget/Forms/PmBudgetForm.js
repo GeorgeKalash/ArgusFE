@@ -18,6 +18,7 @@ import ResourceComboBox from '@argus/shared-ui/src/components/Shared/ResourceCom
 import { Fixed } from '@argus/shared-ui/src/components/Layouts/Fixed'
 import { DataGrid } from '@argus/shared-ui/src/components/Shared/DataGrid'
 import CustomTextArea from '@argus/shared-ui/src/components/Inputs/CustomTextArea'
+import CustomTextField from '@argus/shared-ui/src/components/Inputs/CustomTextField'
 
 export default function PmBudgetForm ({ labels, recordId, maxAccess }) {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -35,6 +36,7 @@ export default function PmBudgetForm ({ labels, recordId, maxAccess }) {
         fiscalYear: null,
         periodId: null,
         developerId : null,
+        groupName: '',
         designCount: 0
       },
       items: [{
@@ -280,7 +282,7 @@ export default function PmBudgetForm ({ labels, recordId, maxAccess }) {
                   required
                   maxAccess={maxAccess}
                   onChange={(_, newValue) => {
-                    formik.setFieldValue('header.groupId', newValue?.groupId || null)
+                    formik.setFieldValue('header.groupName', newValue?.groupName || null)
                     formik.setFieldValue('header.developerId', newValue?.recordId || null)
                    }
                   }
@@ -318,21 +320,13 @@ export default function PmBudgetForm ({ labels, recordId, maxAccess }) {
                 />
               </Grid>
               <Grid item xs={12}>
-                <ResourceComboBox
-                  endpointId={ProductModelingRepository.DeveloperGroup.qry}
-                  name='header.groupId'
+                <CustomTextField
+                  name='header.groupName'
                   label={labels.developerGroup}
-                  readOnly
-                  valueField='recordId'
-                  displayField={['reference', 'name']}
-                  columnsInDropDown={[
-                    { key: 'reference', value: 'Reference' },
-                    { key: 'name', value: 'Name' }
-                  ]}
-                  values={formik.values.header}
+                  value={formik.values.header.groupName}
                   maxAccess={maxAccess}
-                  onChange={(_, newValue) => formik.setFieldValue('header.groupId', newValue?.recordId || null) }
-                  error={formik.touched?.header?.groupId && Boolean(formik.errors?.header?.groupId)}
+                  readOnly
+                  error={formik.touched.header?.groupName && Boolean(formik.errors.header?.groupName)}
                 />
               </Grid>
               <Grid item xs={12}>

@@ -73,7 +73,7 @@ export default function BillOfMaterialsForm({ labels, maxAccess, setStore, store
         })
       })
 
-      if (!oldItemId && newItemId) await updateItemProduction(response?.recordId)
+      if (!oldItemId && newItemId) await updateItemProduction(oldItemId, newItemId)
       loadedItemId.current = newItemId
       toast.success(!obj.recordId ? platformLabels.Added : platformLabels.Edited)
       formik.setFieldValue('recordId', response.recordId)
@@ -86,14 +86,14 @@ export default function BillOfMaterialsForm({ labels, maxAccess, setStore, store
     }
   })
 
-  async function updateItemProduction(bomId) {
-    if (!bomId) return
+  async function updateItemProduction() {
+    if (!formik.values?.itemId) return
 
     await postRequest({
       extension: InventoryRepository.ItemProduction.set,
       record: JSON.stringify({
         ...itemInfo?.current || {},
-        bomId
+        bomId: formik.values.recordId
       })
     })
   }
