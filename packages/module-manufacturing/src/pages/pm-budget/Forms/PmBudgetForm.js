@@ -62,6 +62,7 @@ export default function PmBudgetForm ({ labels, recordId, maxAccess }) {
           itemGroupRef: yup.string().required(),
           itemGroupName: yup.string().required(),
           itemCategoryName: yup.string().required(),
+          brandRef: yup.string().required(),
           designCount: yup.number().max(32767).required().notOneOf([0])
         })
       )
@@ -186,6 +187,27 @@ export default function PmBudgetForm ({ labels, recordId, maxAccess }) {
     },
     {
       component: 'resourcecombobox',
+      label: labels.brand,
+      name: 'brandRef',
+      flex: 1.5,
+      props: {
+        endpointId: InventoryRepository.Brands.qry,
+        displayField: 'reference',
+        valueField: 'recordId',
+        mapping: [
+          { from: 'recordId', to: 'brandId' },
+          { from: 'name', to: 'brandName' },
+          { from: 'reference', to: 'brandRef' }
+        ],
+        columnsInDropDown: [
+          { key: 'reference', value: 'Reference' },
+          { key: 'name', value: 'Name' }
+        ],
+        displayFieldWidth: 2.5
+      }
+    },
+    {
+      component: 'resourcecombobox',
       label: labels.category,
       name: 'itemCategoryName',
       flex: 2,
@@ -257,7 +279,11 @@ export default function PmBudgetForm ({ labels, recordId, maxAccess }) {
                   readOnly={editMode}
                   required
                   maxAccess={maxAccess}
-                  onChange={(_, newValue) => formik.setFieldValue('header.developerId', newValue?.recordId || null)}
+                  onChange={(_, newValue) => {
+                    formik.setFieldValue('header.groupId', newValue?.groupId || null)
+                    formik.setFieldValue('header.developerId', newValue?.recordId || null)
+                   }
+                  }
                   error={formik.touched.header?.developerId && Boolean(formik.errors.header?.developerId)}
                 />
               </Grid>
@@ -292,11 +318,29 @@ export default function PmBudgetForm ({ labels, recordId, maxAccess }) {
                 />
               </Grid>
               <Grid item xs={12}>
+                <ResourceComboBox
+                  endpointId={ProductModelingRepository.DeveloperGroup.qry}
+                  name='header.groupId'
+                  label={labels.developerGroup}
+                  readOnly
+                  valueField='recordId'
+                  displayField={['reference', 'name']}
+                  columnsInDropDown={[
+                    { key: 'reference', value: 'Reference' },
+                    { key: 'name', value: 'Name' }
+                  ]}
+                  values={formik.values.header}
+                  maxAccess={maxAccess}
+                  onChange={(_, newValue) => formik.setFieldValue('header.groupId', newValue?.recordId || null) }
+                  error={formik.touched?.header?.groupId && Boolean(formik.errors?.header?.groupId)}
+                />
+              </Grid>
+              <Grid item xs={12}>
                 <CustomTextArea
                   name='header.notes'
                   label={labels.notes}
                   value={formik?.values?.header?.notes}
-                  rows={2.9}
+                  rows={2}
                   maxLength='255'
                   maxAccess={maxAccess}
                   onChange={e => formik.setFieldValue('header.notes', e.target.value)}
