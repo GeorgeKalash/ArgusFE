@@ -239,6 +239,7 @@ export default function BillOfMaterialsForm({ labels, maxAccess, setStore, store
                 valueShow='sku'
                 secondValueShow='itemName'
                 form={formik}
+                readOnly={!!loadedItemId.current}
                 columnsInDropDown={[
                   { key: 'sku', value: 'SKU' },
                   { key: 'name', value: 'Name' }
