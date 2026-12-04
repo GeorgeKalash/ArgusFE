@@ -18,6 +18,7 @@ import { ManufacturingRepository } from '@argus/repositories/src/repositories/Ma
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
 import { InventoryRepository } from '@argus/repositories/src/repositories/InventoryRepository'
 import AssignBatchForm from './Forms/AttachBatch'
+import GenerateRawMaterials from './Forms/GenerateRawMaterials'
 
 const OpenProductionOrder = () => {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -115,6 +116,19 @@ const OpenProductionOrder = () => {
 
   async function unassignBatch() {
     await assignBatch(null)
+  }
+
+  async function generateRawMaterials() {
+    stack({
+      Component: GenerateRawMaterials,
+      props: {
+        labels,
+        maxAccess: access
+      },
+      width: 450,
+      height: 250,
+      title: platformLabels.generateRM
+    })
   }
 
   const isCheckedAll = formik.values.items?.length > 0 && formik.values.items?.every(item => item?.isChecked)
@@ -291,7 +305,13 @@ const OpenProductionOrder = () => {
       condition: true,
       onClick: unassignBatch,
       disabled: !hasChecked
+    },
+    {
+      key: 'GenerateRM',
+      condition: true,
+      onClick: generateRawMaterials,
     }
+    
   ]
 
   return (

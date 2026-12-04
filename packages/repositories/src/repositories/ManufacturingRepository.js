@@ -195,6 +195,9 @@ export const ManufacturingRepository = {
     del: service + 'delRMC',
     page: service + 'pageRMC'
   },
+  RawMaterial: {
+    generate: service + 'genRM',
+  },
   WorksheetMaterials: {
     qry: service + 'qryIMA',
     get: service + 'getIMA',
