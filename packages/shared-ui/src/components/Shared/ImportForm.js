@@ -123,7 +123,7 @@ const getImportData = (gridData, columns) => {
   return convertedData
 }
 
-const ImportForm = ({ staticColumns = [], autoSubmit = true, onSuccess, resourceId, access, window }) => {
+const ImportForm = ({ staticColumns = [], extraFields = {}, autoSubmit = true, onSuccess, resourceId, access, window }) => {
   const { stack: stackError } = useError()
   const { getRequest, postRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
@@ -202,7 +202,7 @@ const ImportForm = ({ staticColumns = [], autoSubmit = true, onSuccess, resource
     if (!isValid) return
 
     const convertedData = getImportData(parsedFileContent, columns)
-    const payload = { [objectName]: convertedData }
+    const payload = { ...extraFields, [objectName]: convertedData }
     let onSuccessData = payload
 
     if (autoSubmit) {
