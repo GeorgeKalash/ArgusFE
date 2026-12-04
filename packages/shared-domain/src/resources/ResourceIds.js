@@ -689,6 +689,10 @@ export const ResourceIds = {
   BarcodesTable: 41608,
   FixingSalesCancellation: 38306,
   FixingPurchaseCancellation: 38307,
+  PVECostCenters: 31633,
+  POECostCenters: 31632,
+  ProductionBatch: 42148,
+  ProductionVariety: 42149,
 
   // GL
   GLSalesInvoice: 51604,

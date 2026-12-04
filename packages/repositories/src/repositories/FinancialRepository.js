@@ -165,7 +165,7 @@ export const FinancialRepository = {
     del: service + 'delPV',
     post: service + 'postPV',
     cancel: service + 'cancelPV',
-    snapshot: service + 'snapshotPV',
+    snapshot: service + 'snapshotPV3',
     unpost: service + 'unpostPV',
     verify: service + 'verifyPV',
     snapshot2: service + 'snapshotPV2'
@@ -277,7 +277,7 @@ export const FinancialRepository = {
     set2: service + 'set2PO',
     page2: service + 'page2PO',
     page3: service + 'page3PO',
-    snapshot: service + 'snapshotPO',
+    snapshot3: service + 'snapshot3PO',
     snapshot2: service + 'snapshot2PO',
     cancel: service + 'cancelPO',
     close: service + 'closePO',

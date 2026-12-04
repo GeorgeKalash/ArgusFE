@@ -9,24 +9,21 @@ import { VertLayout } from '@argus/shared-ui/src/components/Layouts/VertLayout'
 import { Fixed } from '@argus/shared-ui/src/components/Layouts/Fixed'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
-import { FinancialRepository } from '@argus/repositories/src/repositories/FinancialRepository'
-import { SystemFunction } from '@argus/shared-domain/src/resources/SystemFunction'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
-import PaymentOrderDTDForm from './Forms/PaymentOrderDTDForm'
+import { ManufacturingRepository } from '@argus/repositories/src/repositories/ManufacturingRepository'
+import ProductionBatchForm from './forms/ProductionBatchForm'
 
-const PaymentOrderDTD = () => {
+export default function ProductionBatch () {
   const { getRequest, postRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
-
   const { stack } = useWindow()
 
   async function fetchGridData(options = {}) {
     const { _startAt = 0, _pageSize = 50 } = options
 
     const response = await getRequest({
-      extension: FinancialRepository.FIDocTypeDefaults.page,
-
-      parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}&_functionId=${SystemFunction.PaymentOrder}`
+      extension: ManufacturingRepository.ProductionBatch.page,
+      parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}`
     })
 
     return { ...response, _startAt: _startAt }
@@ -37,65 +34,50 @@ const PaymentOrderDTD = () => {
     labels,
     paginationParameters,
     refetch,
-    access,
-    invalidate
+    invalidate,
+    access
   } = useResourceQuery({
     queryFn: fetchGridData,
-    endpointId: FinancialRepository.FIDocTypeDefaults.page,
-    datasetId: ResourceIds.PaymentOrderDTD
+    endpointId: ManufacturingRepository.ProductionBatch.page,
+    datasetId: ResourceIds.ProductionBatch
   })
 
   const columns = [
     {
-      field: 'dtName',
-      headerName: labels.doctype,
+      field: 'reference',
+      headerName: labels.reference,
       flex: 1
     },
     {
-      field: 'plantName',
-      headerName: labels.plant,
-      flex: 1
-    },
-    { 
-      field: 'paymentMethodName', 
-      headerName: labels.paymentMethod, 
-      flex: 1
-    },
-    {
-      field: 'cashAccountName',
-      headerName: labels.cashAccount,
+      field: 'name',
+      headerName: labels.name,
       flex: 1
     }
   ]
 
-  const add = () => {
-    openForm()
-  }
-
-  const edit = obj => {
-    openForm(obj?.dtId)
-  }
+  const add = () => { openForm() }
+  const edit = obj => { openForm(obj?.recordId) }
 
   const del = async obj => {
     await postRequest({
-      extension: FinancialRepository.FIDocTypeDefaults.del,
+      extension: ManufacturingRepository.ProductionBatch.del,
       record: JSON.stringify(obj)
     })
     invalidate()
     toast.success(platformLabels.Deleted)
   }
 
-  function openForm(dtId) {
+  function openForm(recordId) {
     stack({
-      Component: PaymentOrderDTDForm,
+      Component: ProductionBatchForm,
       props: {
         labels,
-        recordId: dtId,
+        recordId,
         maxAccess: access
       },
       width: 500,
-      height: 400,
-      title: labels.doctypeDefault
+      height: 300,
+      title: labels.productionBatch
     })
   }
 
@@ -109,18 +91,16 @@ const PaymentOrderDTD = () => {
           name='table'
           columns={columns}
           gridData={data}
-          rowId={['dtId']}
+          rowId={['recordId']}
           onEdit={edit}
           onDelete={del}
           pageSize={50}
-          refetch={refetch}
-          paginationParameters={paginationParameters}
           paginationType='api'
+          paginationParameters={paginationParameters}
+          refetch={refetch}
           maxAccess={access}
         />
       </Grow>
     </VertLayout>
   )
 }
-
-export default PaymentOrderDTD

@@ -142,6 +142,7 @@ export const ManufacturingRepository = {
     qry2: service + 'qryJOB2',
     qry4: service + 'qryJOB4',
     set: service + 'setJOB',
+    edit: service + 'editJOB',
     get: service + 'getJOB',
     get2: service + 'get2JOB',
     del: service + 'delJOB',
@@ -193,6 +194,9 @@ export const ManufacturingRepository = {
     set: service + 'setRMC',
     del: service + 'delRMC',
     page: service + 'pageRMC'
+  },
+  RawMaterial: {
+    generate: service + 'genRM',
   },
   WorksheetMaterials: {
     qry: service + 'qryIMA',
@@ -512,6 +516,9 @@ export const ManufacturingRepository = {
     post: service + 'postPRS',
     setPRSummary: service + 'setPRSummary'
   },
+  ProductionSummaryDetails: {
+    qry: service + 'qryPRSD',
+  },
   ProductionRequestItems: {
     import: service + 'importPRI',
   },
@@ -563,5 +570,14 @@ export const ManufacturingRepository = {
   },
   RawMaterialReplacement: {
     qry: service + 'qryRPA'
+  },
+  ProductionBatch: {
+    page: service + 'pageBAT',
+    get: service + 'getBAT',
+    set: service + 'setBAT',
+    del: service + 'delBAT',
+    qry: service + 'qryBAT',
+    variety: service + 'varietyBAT',
+    assign: service + 'assignBAT'
   }
 }
