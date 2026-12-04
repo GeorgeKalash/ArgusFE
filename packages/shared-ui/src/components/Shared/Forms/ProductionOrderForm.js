@@ -437,6 +437,12 @@ export default function ProductionOrderForm({ recordId, window }) {
     },
     {
       component: 'numberfield',
+      name: 'priority',
+      label: labels.priority,
+      width: 100
+    },
+    {
+      component: 'numberfield',
       name: 'itemWeight',
       label: labels.stdWeight,
       width: 100,
