@@ -693,6 +693,7 @@ export const ResourceIds = {
   POECostCenters: 31632,
   ProductionBatch: 42148,
   ProductionVariety: 42149,
+  RawMaterialSites: 42150,
 
   // GL
   GLSalesInvoice: 51604,
