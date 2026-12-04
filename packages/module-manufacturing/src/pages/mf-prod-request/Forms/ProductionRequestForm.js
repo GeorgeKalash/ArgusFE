@@ -34,6 +34,7 @@ import { useRecordLock } from '@argus/shared-hooks/src/hooks/useRecordLock'
 import LineNotes from '@argus/shared-ui/src/components/Shared/LineNote'
 import ItemWindow from '@argus/shared-ui/src/components/Shared/ItemWindow'
 import ItemSize from '@argus/shared-ui/src/components/Shared/ItemSize'
+import ImportForm from '@argus/shared-ui/src/components/Shared/ImportForm'
 
 const PROD_REQ_TYPE = {
   TopSales: 1,
@@ -196,10 +197,11 @@ export default function ProductionRequestForm({ recordId, labels, access, window
   const { type, plantId, metalId } = formik.values.header
   const isSpecialOrder = type === PROD_REQ_TYPE.SpecialOrder
 
-  const isPreviewDisabled =
+ const isPreviewDisabled =
     !canPreview ||
     disablePreview ||
-    (type === PROD_REQ_TYPE.TopSales && (!plantId || !metalId));
+    (type === PROD_REQ_TYPE.TopSales && (!plantId || !metalId)) ||
+    (type === PROD_REQ_TYPE.NewItems && !metalId);
 
   const openNote = row => {
     stack({
@@ -508,6 +510,7 @@ export default function ProductionRequestForm({ recordId, labels, access, window
         Component: PreviewPR2,
         props: {
           requestId: formik.values.recordId || 0,
+          metalId: formik.values.header.metalId,
           parentFormik: formik,
           onSelect: mergePreviewedItems
         },
@@ -529,7 +532,27 @@ export default function ProductionRequestForm({ recordId, labels, access, window
     await refetchForm(formik.values.recordId)
   }
 
+  function onCsvImport() {
+    stack({
+      Component: ImportForm,
+      props: {
+        resourceId: ResourceIds.ProductionRequest,
+        access: maxAccess,
+        extraFields: { requestId: formik.values.header?.recordId },
+        onSuccess: () => {
+           refetchForm(formik.values.header?.recordId)
+        }    
+      }
+    })
+  }
+
   const actions = [
+    {
+      key: 'ImportCSV',
+      condition: true,
+      onClick: onCsvImport,
+      disabled: !editMode || isPosted || (formik.values?.header?.type == 3 && formik.values?.items?.some(item => item?.itemId))
+    },
     {
       key: 'RecordRemarks',
       condition: true,
