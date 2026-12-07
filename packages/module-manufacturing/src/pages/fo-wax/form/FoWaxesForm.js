@@ -28,8 +28,9 @@ import GetJobOrdersForm from './GetJobOrdersForm'
 import MergedComponentsForm from './MergedComponentsForm'
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
 import ImageUpload from '@argus/shared-ui/src/components/Inputs/ImageUpload'
-
 import { useRecordLock } from '@argus/shared-hooks/src/hooks/useRecordLock'
+import { roundTo } from '@argus/shared-domain/src/lib/numberField-helper'
+
 export default function FoWaxesForm({ labels, access, recordId, window }) {
   const { platformLabels } = useContext(ControlContext)
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -523,13 +524,12 @@ export default function FoWaxesForm({ labels, access, recordId, window }) {
 
   useEffect(() => {
     if (recordId) refetchForm(recordId)
-    setReCal(true)
   }, [recordId])
 
   useEffect(() => {
-    formik.setFieldValue('header.rmWgt', parseInt(rmWgt))
-    formik.setFieldValue('header.netWgt', parseInt(netWgt))
-    formik.setFieldValue('header.suggestedWgt', parseInt(suggestedWgt))
+    formik.setFieldValue('header.rmWgt', roundTo(rmWgt || 0, 2))
+    formik.setFieldValue('header.netWgt', roundTo(netWgt || 0, 2))
+    formik.setFieldValue('header.suggestedWgt', roundTo(suggestedWgt || 0, 2))
   }, [rmWgt, netWgt, suggestedWgt])
 
   useEffect(() => {
