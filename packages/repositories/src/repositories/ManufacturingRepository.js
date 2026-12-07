@@ -533,6 +533,10 @@ export const ManufacturingRepository = {
     preview: service + 'previewPR',
     preview2: service + 'previewPR2',
   },
+  OpenPORawMaterial: {
+    qry: service + 'qryOPORM',
+    set2: service + 'set2OPORM'
+  },
   WorkCenterGroups: {
     get: service + 'getWCG',
     set: service + 'setWCG',
@@ -561,6 +565,12 @@ export const ManufacturingRepository = {
     set2: service + 'set2WCWF',
     qry: service + 'qryWCWF',
   },
+  RawMaterialUsageRow: {
+    qry: service + 'qryRMU'
+  },
+  RawMaterialReplacement: {
+    qry: service + 'qryRPA'
+  },
   ProductionBatch: {
     page: service + 'pageBAT',
     get: service + 'getBAT',
@@ -569,5 +579,9 @@ export const ManufacturingRepository = {
     qry: service + 'qryBAT',
     variety: service + 'varietyBAT',
     assign: service + 'assignBAT'
+  },
+  RawMaterialSite: {
+    qry: service + 'qryRMS',
+    set2: service + 'set2RMS'
   }
 }

@@ -248,7 +248,12 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
         extension: ManufacturingRepository.ProductionSummary.set2,
         record: JSON.stringify({
           header: { ...formik.values?.header, date: formatDateToApi(formik?.values?.header?.date) },
-          items: res?.list
+          items: (res?.list || []).map(item => {
+            return {
+              ...item,
+              requestQty: item?.qty || 0
+            }
+          })
         })
       })
 
@@ -289,7 +294,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       const match = importedBySku.get(normalize(item.sku))
       if (!match) return item
 
-      return { ...item, qty: match.qty, pcs: match.pcs }
+      return { ...item, qty: match.qty, pcs: match.pcs, priority: match.priority }
     })
 
     formik.setFieldValue('items', items)
@@ -457,7 +462,13 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
         readOnly: true
       }
     },
-        {
+    {
+      component: 'numberfield',
+      label: labels.priority,
+      name: 'priority',
+      flex: 1,
+    },
+    {
       component: 'numberfield',
       label: labels.shortTerm,
       name: 'sts_qty',
@@ -474,6 +485,12 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       props: {
         readOnly: true
       }
+    },
+    {
+      component: 'numberfield',
+      label: labels.requestQty,
+      name: 'requestQty',
+      flex: 1
     },
     {
       component: 'numberfield',
