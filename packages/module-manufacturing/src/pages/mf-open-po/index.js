@@ -231,7 +231,12 @@ const OpenProductionOrder = () => {
       name: 'balancePcs',
       props: { readOnly: true, decimalScale: 2 }
     },
-    
+    {
+      component: 'numberfield',
+      label: labels.priority,
+      name: 'priority',
+      props: { readOnly: true, decimalScale: 0 }
+    },
     {
       component: 'numberfield',
       label: labels.produced,
