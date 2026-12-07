@@ -154,7 +154,7 @@ export default function FoWaxesForm({ labels, access, recordId, window }) {
 
   const netWgt = reCal
     ? Number(formik?.values?.header?.grossWgt || 0) - Number(rmWgt || 0) - Number(formik?.values?.header?.mouldWgt || 0)
-    : 0
+    : formik.values?.header.netWgt || 0
 
   const suggestedWgt = reCal
     ? Number((netWgt || 0) * (formik.values.header.factor || 0))
