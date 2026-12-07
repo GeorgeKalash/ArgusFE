@@ -96,6 +96,11 @@ const PayDetails = () => {
       type: 'number'
     },
     {
+      field: 'notificationStatusName',
+      headerName: labels.notificationStatus,
+      flex: 1
+    },
+    {
       field: 'eAmount',
       headerName: labels.entitlements,
       flex: 1,
