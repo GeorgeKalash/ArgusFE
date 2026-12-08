@@ -800,4 +800,11 @@ export const getButtons = platformLabels => [
     image: 'cancelWhite.png',
     main: false
   },
+  {
+    key: 'Variety',
+    label: platformLabels.Variety,
+    color: '#231f20',
+    image: 'popup-window.png',
+    main: false
+  }
 ]
