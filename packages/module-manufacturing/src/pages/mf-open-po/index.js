@@ -19,6 +19,8 @@ import { useWindow } from '@argus/shared-providers/src/providers/windows'
 import { InventoryRepository } from '@argus/repositories/src/repositories/InventoryRepository'
 import AssignBatchForm from './Forms/AttachBatch'
 import GenerateRawMaterials from './Forms/GenerateRawMaterials'
+import ConfirmationDialog from '@argus/shared-ui/src/components/ConfirmationDialog'
+import ProdVarietyForm from '@argus/shared-ui/src/components/Shared/ProdVariety'
 
 const OpenProductionOrder = () => {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -91,9 +93,18 @@ const OpenProductionOrder = () => {
   const hasChecked = checkedItems.length > 0
 
   async function assignBatch(batchId) {
+    const items =
+      formik.values.items
+        ?.filter(item => item.isChecked)
+        .map(({ id, isChecked, producedNowQty, producedNowPcs, ...item }) => ({
+          ...item,
+          batchQty: producedNowQty || 0,
+          batchPcs: producedNowPcs || 0
+        })) || []
+
     await postRequest({
       extension: ManufacturingRepository.ProductionBatch.assign,
-      record: JSON.stringify({ batchId, items: formik.values.items?.filter(item => item.isChecked).map(({ id, isChecked, ...item }) => item) || [] })
+      record: JSON.stringify({ batchId, items })
     })
 
     toast.success(platformLabels.Updated)
@@ -108,7 +119,7 @@ const OpenProductionOrder = () => {
         maxAccess: access,
         onSave: assignBatch
       },
-      width: 450,
+      width: 550,
       height: 250,
       title: platformLabels.AssignBatch
     })
@@ -221,7 +232,12 @@ const OpenProductionOrder = () => {
       name: 'balancePcs',
       props: { readOnly: true, decimalScale: 2 }
     },
-    
+    {
+      component: 'numberfield',
+      label: labels.priority,
+      name: 'priority',
+      props: { readOnly: true, decimalScale: 0 }
+    },
     {
       component: 'numberfield',
       label: labels.produced,
@@ -288,6 +304,29 @@ const OpenProductionOrder = () => {
     }
   ]
 
+  function confirmation() {
+    stack({
+      Component: ConfirmationDialog,
+      props: {
+        DialogText: platformLabels.unassignBatchConfirmation,
+        fullScreen: false,
+        close: true,
+        okButtonAction: unassignBatch
+      },
+      width: 400,
+      height: 150,
+      expandable: false,
+      refresh: false,
+      draggable: false
+    })
+  }
+
+  function openVariety() {
+    stack({
+      Component: ProdVarietyForm
+    })
+  }
+
   const actions = [
     {
       key: 'generate',
@@ -303,13 +342,18 @@ const OpenProductionOrder = () => {
     {
       key: 'unassignBatch',
       condition: true,
-      onClick: unassignBatch,
+      onClick: confirmation,
       disabled: !hasChecked
     },
     {
       key: 'GenerateRM',
       condition: true,
       onClick: generateRawMaterials,
+    },
+    {
+      key: 'Variety', 
+      condition: true,
+      onClick: openVariety
     }
     
   ]

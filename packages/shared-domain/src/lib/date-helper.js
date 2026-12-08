@@ -77,11 +77,11 @@ function formatDateDefault(date) {
   return formatDateandTime(date);
 }
 
-function formatDateTimeDefault(date, timeFormat = 'hh:mm a', showDate = true) {
-  return formatDateandTime(date, timeFormat, showDate);
+function formatDateTimeDefault(date, timeFormat = 'hh:mm a', showDate = true, useUTC = false) {
+  return formatDateandTime(date, timeFormat, showDate, useUTC);
 }
 
-function formatDateandTime(date, recFormat = '', showDate = true) {
+function formatDateandTime(date, recFormat = '', showDate = true, useUTC = false) {
   if (!date) return '';
 
   const defaultSettings = JSON.parse(window.localStorage.getItem('default') || '{}');
@@ -90,24 +90,31 @@ function formatDateandTime(date, recFormat = '', showDate = true) {
   let formatString;
 
   if (showDate && recFormat) {
-    // Date + Time
     formatString = `${dateFormat} ${recFormat}`;
   } else if (showDate) {
-    // Date only
     formatString = dateFormat;
   } else {
-    // Time only
     formatString = recFormat;
   }
 
   const timestamp =
     date instanceof Date
       ? date.getTime()
-      : parseInt(date?.match(/\d+/)?.[0], 10);
+      : typeof date === 'string'
+        ? Number(date.match(/\/Date\((-?\d+)(?:[+-]\d{4})?\)\//)?.[1])
+        : Number(date);
 
-  if (!timestamp) return '';
+  if (!Number.isFinite(timestamp)) return '';
 
-  return format(new Date(timestamp), formatString);
+  const parsedDate = new Date(timestamp);
+
+  if (isNaN(parsedDate.getTime())) return '';
+
+  const dateToFormat = useUTC
+    ? new Date(timestamp + parsedDate.getTimezoneOffset() * 60000)
+    : parsedDate;
+
+  return format(dateToFormat, formatString);
 }
 
 //Omar
@@ -172,7 +179,7 @@ const formatDateToISO = date => {
   return localDate.toISOString().slice(0, 19) + '.000Z'
 }
 
-// ✅ Format date as MM/dd/yyyy
+// Format date as MM/dd/yyyy
 export function formatDateMDY(date) {
   if (!date) return null
   const d = new Date(date)
