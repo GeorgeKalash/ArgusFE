@@ -583,5 +583,9 @@ export const ManufacturingRepository = {
   RawMaterialSite: {
     qry: service + 'qryRMS',
     set2: service + 'set2RMS'
-  }
+  },
+  WorkCenterWIPItem: {
+    qry: service + 'qryWCWIP',
+    set2: service + 'set2WCWIP'
+  },
 }

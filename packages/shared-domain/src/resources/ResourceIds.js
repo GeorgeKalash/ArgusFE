@@ -694,7 +694,8 @@ export const ResourceIds = {
   ProductionBatch: 42148,
   ProductionVariety: 42149,
   RawMaterialSites: 42150,
-
+  WorkCenterWIPItems: 42152,
+  
   // GL
   GLSalesInvoice: 51604,
   GLSalesReturn: 51605,
