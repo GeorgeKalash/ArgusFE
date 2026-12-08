@@ -62,7 +62,8 @@ const PendingPunches = () => {
       field: 'clockStamp',
       headerName: labels.date,
       flex: 1,
-      type: 'dateTime'
+      type: 'dateTime',
+      props: { useUTC: true }
     },
     {
       field: 'udid',
