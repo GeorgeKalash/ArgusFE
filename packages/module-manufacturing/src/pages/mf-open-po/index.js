@@ -18,6 +18,7 @@ import { ManufacturingRepository } from '@argus/repositories/src/repositories/Ma
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
 import { InventoryRepository } from '@argus/repositories/src/repositories/InventoryRepository'
 import AssignBatchForm from './Forms/AttachBatch'
+import WorkCenterLoadForm from './Forms/WorkCenterLoadForm'
 import GenerateRawMaterials from './Forms/GenerateRawMaterials'
 import ConfirmationDialog from '@argus/shared-ui/src/components/ConfirmationDialog'
 
@@ -138,6 +139,19 @@ const OpenProductionOrder = () => {
       width: 450,
       height: 250,
       title: platformLabels.generateRM
+    })
+  }
+
+  async function workCenterLoad() {
+    stack({
+      Component: WorkCenterLoadForm,
+      props: {
+        labels,
+        maxAccess: access
+      },
+      width: 1200,
+      height: 800,
+      title: platformLabels.workCenterLoad
     })
   }
 
@@ -342,6 +356,11 @@ const OpenProductionOrder = () => {
       key: 'GenerateRM',
       condition: true,
       onClick: generateRawMaterials,
+    },
+    {
+      key: 'WorkCenterLoad',
+      condition: true,
+      onClick: workCenterLoad,
     }
     
   ]
