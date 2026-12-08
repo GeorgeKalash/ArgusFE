@@ -20,6 +20,7 @@ import { InventoryRepository } from '@argus/repositories/src/repositories/Invent
 import AssignBatchForm from './Forms/AttachBatch'
 import GenerateRawMaterials from './Forms/GenerateRawMaterials'
 import ConfirmationDialog from '@argus/shared-ui/src/components/ConfirmationDialog'
+import ProdVarietyForm from '@argus/shared-ui/src/components/Shared/ProdVariety'
 
 const OpenProductionOrder = () => {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -320,6 +321,12 @@ const OpenProductionOrder = () => {
     })
   }
 
+  function openVariety() {
+    stack({
+      Component: ProdVarietyForm
+    })
+  }
+
   const actions = [
     {
       key: 'generate',
@@ -342,6 +349,11 @@ const OpenProductionOrder = () => {
       key: 'GenerateRM',
       condition: true,
       onClick: generateRawMaterials,
+    },
+    {
+      key: 'Variety', 
+      condition: true,
+      onClick: openVariety
     }
     
   ]
