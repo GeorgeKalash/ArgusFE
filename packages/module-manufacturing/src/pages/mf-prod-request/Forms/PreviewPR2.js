@@ -15,8 +15,10 @@ import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
 import { formatDateFromApi } from '@argus/shared-domain/src/lib/date-helper'
 import ItemWindow from '@argus/shared-ui/src/components/Shared/ItemWindow'
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
+import ImageViewer from '@argus/shared-ui/src/components/Shared/ImageViewer'
+import { SystemRepository } from '@argus/repositories/src/repositories/SystemRepository'
 
-const PreviewPR2 = ({ requestId, parentFormik, onSelect, window }) => {
+const PreviewPR2 = ({ requestId, parentFormik, metalId, onSelect, window }) => {
   const { getRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
   const { stack: stackError } = useError()
@@ -73,7 +75,7 @@ const PreviewPR2 = ({ requestId, parentFormik, onSelect, window }) => {
   async function loadRows({ refresh = false } = {}) {
     const res = await getRequest({
       extension: ManufacturingRepository.ProductionRequest.preview2,
-      parameters: `_requestId=${requestId}`
+      parameters: `_requestId=${requestId}&_metalId=${metalId}`
     })
 
     if (!res?.list?.length) return
@@ -122,6 +124,33 @@ const PreviewPR2 = ({ requestId, parentFormik, onSelect, window }) => {
             qty: 0
           })
         }
+      }
+    },
+    {
+      component: 'button',
+      name: 'image',
+      flex: 0.75,
+      label: labels.image,
+      props: {
+        imgSrc:'/images/buttonsIcons/attachment.png', 
+        color: '#3a3a3a',
+        onCondition: row => ({
+          disabled: !row?.recordId 
+        })
+      },
+      onClick: async (e, row) => {
+        const result = await getRequest({
+          extension: SystemRepository.Attachment.get,
+          parameters: `_resourceId=${ResourceIds.Item}&_seqNo=${0}&_recordId=${row?.recordId}`
+        })
+        
+        stack({
+          Component: ImageViewer,
+          props: {
+            imageUrl: result?.record?.url || '/images/emptyPhoto.jpg',
+            title: row?.sku
+          }
+        })
       }
     },
     {
