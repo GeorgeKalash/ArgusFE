@@ -159,6 +159,7 @@ const WorkCenterLoadForm = ({ labels, maxAccess }) => {
           </Grid>
         </Fixed>
         <Table
+          name='wclTable'
           columns={columns}
           gridData={data}
           rowId={['workCenterId']}
