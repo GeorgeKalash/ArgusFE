@@ -12,6 +12,7 @@ import { useForm } from '@argus/shared-hooks/src/hooks/form'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { ManufacturingRepository } from '@argus/repositories/src/repositories/ManufacturingRepository'
+import CustomNumberField from '@argus/shared-ui/src/components/Inputs/CustomNumberField'
 
 export default function ProductionBatchForm({ labels, maxAccess, recordId }) {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -22,11 +23,12 @@ export default function ProductionBatchForm({ labels, maxAccess, recordId }) {
   })
 
   const { formik } = useForm({
-    initialValues: { recordId: null, reference: '', name: ''},
+    initialValues: { recordId: null, reference: '', name: '', daysCount: null},
     maxAccess,
     validationSchema: yup.object({
       reference: yup.string().required(),
-      name: yup.string().required()
+      name: yup.string().required(),
+      daysCount: yup.number().required()
     }),
     onSubmit: async obj => {
       const response = await postRequest({
@@ -90,6 +92,20 @@ export default function ProductionBatchForm({ labels, maxAccess, recordId }) {
                 onChange={formik.handleChange}
                 onClear={() => formik.setFieldValue('name', '')}
                 error={formik.touched.name && Boolean(formik.errors.name)}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <CustomNumberField
+                name='daysCount'
+                required
+                decimalScale={0}
+                maxLength={4}
+                label={labels.daysCount}
+                value={formik.values.daysCount}
+                maxAccess={maxAccess}
+                onChange={e => formik.setFieldValue('daysCount', e.target.value)}
+                onClear={() => formik.setFieldValue('daysCount', null)}
+                error={formik.touched.daysCount && Boolean(formik.errors.daysCount)}
               />
             </Grid>
           </Grid>
