@@ -545,6 +545,9 @@ export const ManufacturingRepository = {
     qry: service + 'qryWCG',
     snapshot: service + 'snapshotWCG'
   },
+  WorkCenterLoad:{
+    qry: service + 'qryWCL',
+  },
   ProductionClassGroups: {
     get: service + 'getPCG',
     set: service + 'setPCG',

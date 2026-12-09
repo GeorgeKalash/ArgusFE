@@ -611,6 +611,13 @@ export const getButtons = platformLabels => [
     main: false
   },
   {
+    key: 'WorkCenterLoad',
+    label: platformLabels.workCenterLoad,
+    color: '#0a6c96',
+    image: 'generate2.png',
+    main: false
+  },
+  {
     key: 'GenerateSerialsLots',
     label: platformLabels.GenerateSerials,
     color: '#D3D3D3',
