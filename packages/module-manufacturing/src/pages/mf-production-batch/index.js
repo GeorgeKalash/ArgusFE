@@ -52,6 +52,12 @@ export default function ProductionBatch () {
       field: 'name',
       headerName: labels.name,
       flex: 1
+    },
+    {
+      field: 'daysCount',
+      headerName: labels.daysCount,
+      flex: 1,
+      type: 'number',
     }
   ]
 
