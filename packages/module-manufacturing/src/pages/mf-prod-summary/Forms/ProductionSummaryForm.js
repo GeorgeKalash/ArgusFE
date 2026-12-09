@@ -675,14 +675,18 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
                   />
                 </Grid>
                 <Grid item xs={12}>
-                  <CustomTextField
+                  <ResourceComboBox
+                    endpointId={SystemRepository.FiscalYears.qry}
                     name='header.fiscalYear'
                     label={labels.fiscalYear}
-                    value={formik?.values?.header?.fiscalYear}
-                    readOnly
+                    valueField='fiscalYear'
+                    displayField='fiscalYear'
+                    values={formik.values.header}
                     required
+                    readOnly={editMode}
                     maxAccess={maxAccess}
-                    error={formik?.touched?.header?.fiscalYear && Boolean(formik?.errors?.header?.fiscalYear)}
+                    onChange={(_, newValue) => formik.setFieldValue('header.fiscalYear', newValue?.fiscalYear)}
+                    error={formik.touched.header?.fiscalYear && Boolean(formik.errors.header?.fiscalYear)}
                   />
                 </Grid>
                 <Grid item xs={12}>

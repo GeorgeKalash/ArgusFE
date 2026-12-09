@@ -387,6 +387,8 @@ export default function ProductionRequestForm({ recordId, labels, access, window
       const year = selected.getFullYear()
       const isPlanned = [PROD_REQ_TYPE.TopSales, PROD_REQ_TYPE.NewItems].includes(type)
       const isSpecial = type === PROD_REQ_TYPE.SpecialOrder
+      const nextMonth = new Date(year, selected.getMonth() + 1, 1)
+      const nextYear = nextMonth.getFullYear()
 
       if (isPlanned) {
         const day = selected.getDate()
@@ -402,17 +404,16 @@ export default function ProductionRequestForm({ recordId, labels, access, window
       }
 
       try {
-        const years = [year]
+        const years = isPlanned ? [...new Set([year, nextYear])] : [year]
 
         const list = await loadPeriods(years)
         if (cancelled) return
 
         if (isPlanned) {
           setPeriodOptions(list)
-          const nextMonth = new Date(year, selected.getMonth() + 1, 1)
           const period = findPeriod(list, nextMonth)
 
-          if (!period || Number(period.fiscalYear) !== year) {
+          if (!period || period.status !== 1) {
             stackError({ message: platformLabels.NoNextPeriod })
             clearPeriod()
 
