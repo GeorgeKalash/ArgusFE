@@ -372,6 +372,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
           }
       },
       props: {
+        readOnly: true,
         endpointId: InventoryRepository.Item.snapshot,
         valueField: 'sku',
         displayField: 'sku',
@@ -437,6 +438,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       label: labels.client,
       name: 'clientId',
       props: {
+        readOnly: true,
         endpointId: SaleRepository.Client.snapshot,
         valueField: 'reference',
         displayField: 'name',
@@ -467,6 +469,11 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       label: labels.priority,
       name: 'priority',
       flex: 1,
+      props: {
+        readOnly: isPosted,
+        decimalScale: 0,
+        maxLength: 9,
+      }
     },
     {
       component: 'numberfield',
@@ -490,7 +497,10 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       component: 'numberfield',
       label: labels.requestQty,
       name: 'requestQty',
-      flex: 1
+      flex: 1,
+      props: {
+        readOnly: true
+      }
     },
     {
       component: 'numberfield',
@@ -499,6 +509,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       flex: 1,
       defaultValue: 0,
       props: {
+        readOnly: true,
         decimalScale: 2,
         maxLength: 10,
         allowNegative: false
@@ -510,6 +521,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       name: 'pcs',
       flex: 1,
       props: {
+        readOnly: isPosted,
         decimalScale: 0,
         maxLength: 9,
         allowNegative: false
@@ -761,7 +773,8 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
             maxAccess={maxAccess}
             name='items'
             allowDelete={false}
-            disabled={true}
+            allowAddNewLine={false}
+            disabled={isGridEmpty}
             highlightRow={{
               condition: row => formik.values?.header?.type == 3 && !!row?.note?.trim(),
               color: () => '#f9f763'
