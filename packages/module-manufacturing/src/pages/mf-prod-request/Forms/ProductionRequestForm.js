@@ -35,6 +35,7 @@ import LineNotes from '@argus/shared-ui/src/components/Shared/LineNote'
 import ItemWindow from '@argus/shared-ui/src/components/Shared/ItemWindow'
 import ItemSize from '@argus/shared-ui/src/components/Shared/ItemSize'
 import ImportForm from '@argus/shared-ui/src/components/Shared/ImportForm'
+import ImageViewer from '@argus/shared-ui/src/components/Shared/ImageViewer'
 
 const PROD_REQ_TYPE = {
   TopSales: 1,
@@ -620,6 +621,33 @@ export default function ProductionRequestForm({ recordId, labels, access, window
   }
 
   const columns = [
+   {
+      component: 'button',
+      name: 'image',
+      flex: 1,
+      label: labels.image,
+      props: {
+        imgSrc:'/images/buttonsIcons/attachment.png', 
+        color: '#3a3a3a',
+        onCondition: row => ({
+          disabled: !row?.itemId 
+        })
+      },
+      onClick: async (e, row) => {
+        const result = await getRequest({
+          extension: SystemRepository.Attachment.get,
+          parameters: `_resourceId=${ResourceIds.Item}&_seqNo=${0}&_recordId=${row?.itemId}`
+        })
+        
+        stack({
+          Component: ImageViewer,
+          props: {
+            imageUrl: result?.record?.url || '/images/emptyPhoto.jpg',
+            title: row?.sku
+          }
+        })
+      }
+    },
     {
       component: 'resourcelookup',
       label: labels.sku,
