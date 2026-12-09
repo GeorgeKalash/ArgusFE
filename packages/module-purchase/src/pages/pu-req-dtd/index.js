@@ -40,7 +40,11 @@ const RequisitionDocTypeDefault = () => {
   } = useResourceQuery({
     queryFn: fetchGridData,
     endpointId: PurchaseRepository.DocumentTypeDefault.page,
-    datasetId: ResourceIds.RequisitionDocumentTypeDefaults
+    datasetId: ResourceIds.RequisitionDocumentTypeDefaults,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.PurchaseRequisition}
+    }
   })
 
   const columns = [

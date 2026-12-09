@@ -38,9 +38,12 @@ const WaxDTD = () => {
     access,
     paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: ManufacturingRepository.DocumentTypeDefault.page,
-    datasetId: ResourceIds.WaxDocTypeDefaults
+    datasetId: ResourceIds.WaxDocTypeDefaults,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.Wax }
+    }
   })
 
   const columns = [
