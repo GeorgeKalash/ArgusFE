@@ -38,9 +38,12 @@ const JoDtd = () => {
     access,
     paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: ManufacturingRepository.DocumentTypeDefault.page,
-    datasetId: ResourceIds.JoDTd
+    datasetId: ResourceIds.JoDTd,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.JobOrder}
+    }
   })
 
   const columns = [

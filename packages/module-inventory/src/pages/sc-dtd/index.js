@@ -35,9 +35,12 @@ const StockCountDocTypeDefaults = () => {
     refetch,
     access
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: SCRepository.DocumentTypeDefaults.qry,
-    datasetId: ResourceIds.StockCountDTD
+    datasetId: ResourceIds.StockCountDTD,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.StockCount}
+    }
   })
 
   const columns = [

@@ -38,9 +38,12 @@ const WSDTD = () => {
     access,
     paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: ManufacturingRepository.DocumentTypeDefault.page,
-    datasetId: ResourceIds.WorksheetDTD
+    datasetId: ResourceIds.WorksheetDTD,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.Worksheet}
+    }
   })
 
   const columns = [

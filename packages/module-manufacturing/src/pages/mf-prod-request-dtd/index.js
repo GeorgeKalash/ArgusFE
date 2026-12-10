@@ -38,9 +38,12 @@ const ProdRequestDtd = () => {
     refetch,
     access
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: ManufacturingRepository.DocumentTypeDefault.page,
-    datasetId: ResourceIds.ProdRequestDTD
+    datasetId: ResourceIds.ProdRequestDTD,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.ProductionRequest}
+    }
   })
 
   const columns = [
