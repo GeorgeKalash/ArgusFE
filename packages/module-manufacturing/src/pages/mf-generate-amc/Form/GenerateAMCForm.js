@@ -48,7 +48,7 @@ export default function GenerateAMCForm({ _labels, access }) {
           <Grid item xs={12}>
             <ResourceComboBox
               endpointId={InventoryRepository.Category.qry}
-              parameters='_name=&_pageSize=1000&_startAt=0'
+              parameters=''
               values={formik.values}
               name='itemCategoryId'
               label={_labels.itemCategory}

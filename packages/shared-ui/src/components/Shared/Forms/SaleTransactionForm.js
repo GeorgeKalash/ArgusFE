@@ -736,7 +736,7 @@ export default function SaleTransactionForm({
       flex: 3,
       props: {
         endpointId: InventoryRepository.Category.qry,
-        parameters: `_pagesize=100&_startAt=0&_name=`,
+        parameters: ``,
         displayField: 'name',
         valueField: 'recordId',
         mapping: [

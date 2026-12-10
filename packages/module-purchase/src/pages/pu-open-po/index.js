@@ -364,7 +364,7 @@ const OpenPurchaseOrder = () => {
                 <Grid item xs={12}>
                   <ResourceComboBox
                     endpointId={InventoryRepository.Category.qry}
-                    parameters='_pagesize=30&_startAt=0&_name='
+                    parameters=''
                     name='categoryId'
                     label={labels.category}
                     valueField='recordId'

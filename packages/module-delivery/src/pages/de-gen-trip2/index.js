@@ -584,7 +584,7 @@ const GenerateOutboundTransportation2 = () => {
             <Grid item xs={1.33}>
               <ResourceComboBox
                 endpointId={InventoryRepository.Category.qry}
-                parameters='_name=&_pageSize=1000&_startAt=0'
+                parameters=''
                 values={formik.values}
                 name='itemCategoryId'
                 label={labels.itemCategory}

@@ -100,7 +100,7 @@ export default function CategoryPriceGroupForm({ labels, maxAccess, record, reco
             <Grid item xs={12}>
               <ResourceComboBox
                 endpointId={InventoryRepository.Category.qry}
-                parameters='_pagesize=30&_startAt=0&_name='
+                parameters=''
                 name='categoryId'
                 required
                 label={labels.itemCategory}
