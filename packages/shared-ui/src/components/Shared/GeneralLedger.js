@@ -18,7 +18,7 @@ import { FinancialRepository } from '@argus/repositories/src/repositories/Financ
 import { SystemRepository } from '@argus/repositories/src/repositories/SystemRepository'
 import { MultiCurrencyRepository } from '@argus/repositories/src/repositories/MultiCurrencyRepository'
 import { DataGrid } from './DataGrid'
-import { formatDateForGetApI, formatDateToApi } from '@argus/shared-domain/src/lib/date-helper'
+import { formatDateForGetApI, formatDateFromApi, formatDateToApi } from '@argus/shared-domain/src/lib/date-helper'
 import { getRate, DIRTYFIELD_AMOUNT, DIRTYFIELD_BASE_AMOUNT, DIRTYFIELD_RATE } from '@argus/shared-utils/src/utils/RateCalculator'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { Fixed } from '@argus/shared-ui/src/components/Layouts/Fixed'
@@ -33,7 +33,6 @@ const GeneralLedger = ({ functionId, values, valuesPath, datasetId, onReset, win
   const { platformLabels } = useContext(ControlContext)
   const { systemDefaults } = useContext(DefaultsContext)
   const JV_autoCalcMethod = systemDefaults?.list?.find(({ key }) => key === 'JV_autoCalcMethod')?.value
-  const [formik, setformik] = useState(null)
   const [baseGridData, setBaseGridData] = useState({ credit: 0, debit: 0, balance: 0 })
   const [exRateValue, setExRateValue] = useState(null)
   const [currencyGridData, setCurrencyGridData] = useState([])
@@ -64,10 +63,11 @@ const GeneralLedger = ({ functionId, values, valuesPath, datasetId, onReset, win
   const { formik: formik2 } = useForm({
     maxAccess: access,
     initialValues: {
-      recordId: formValues.recordId,
-      reference: formValues.reference,
-      date: formValues.date,
-      functionId: functionId,
+      recordId: null,
+      reference: '',
+      date: null,
+      notes: '',
+      functionId,
       seqNo: '',
       glTransactions: [
         {
@@ -136,20 +136,6 @@ const GeneralLedger = ({ functionId, values, valuesPath, datasetId, onReset, win
       }
     }
   })
-
-  useEffect(() => {
-    if (formValues) {
-      setformik(formValues)
-
-      if (formValues.notes && formik2?.values?.glTransactions?.length) {
-        const updatedRows = formik2.values.glTransactions.map(row => ({
-          ...row,
-          notes: formValues.notes
-        }))
-        formik2.setFieldValue('glTransactions', updatedRows)
-      }
-    }
-  }, [formValues])
 
   const isProcessed = formValues.status == 3
   const isCancelled = formValues.status == -1
@@ -224,35 +210,53 @@ const GeneralLedger = ({ functionId, values, valuesPath, datasetId, onReset, win
 
     setCurrencyGridData(currencyData)
   }
+  
+  const toGlTransaction = (row, idx, notes) => ({
+    id: idx,
+    accountRef: row.accountRef,
+    accountId: row.accountId,
+    accountName: row.accountName,
+    tpAccountRef: row.tpAccountRef,
+    tpAccountName: row.tpAccountName,
+    tpAccountId: row.tpAccountId,
+    costCenterId: row.costCenterId,
+    costCenterRef: row.costCenterRef,
+    costCenterName: row.costCenterName,
+    currencyRef: row.currencyRef,
+    currencyId: row.currencyId,
+    sign: row.sign,
+    signName: row.signName,
+    sourceReference: row.sourceReference,
+    notes: row.notes || notes,
+    exRate: row.exRate,
+    rateCalcMethod: row.rateCalcMethod,
+    amount: row.amount,
+    baseAmount: row.baseAmount
+  })
 
   useEffect(() => {
-    if (data && data?.list?.length > 0 && Array.isArray(data?.list)) {
-      const glTransactions = data.list.map((row, idx) => ({
-        id: idx,
-        accountRef: row.accountRef,
-        accountId: row.accountId,
-        accountName: row.accountName,
-        tpAccountRef: row.tpAccountRef,
-        tpAccountName: row.tpAccountName,
-        tpAccountId: row.tpAccountId,
-        costCenterId: row.costCenterId,
-        costCenterRef: row.costCenterRef,
-        costCenterName: row.costCenterName,
-        currencyRef: row.currencyRef,
-        currencyId: row.currencyId,
-        sign: row.sign,
-        signName: row.signName,
-        sourceReference: row.sourceReference,
-        notes: row.notes,
-        exRate: row.exRate,
-        rateCalcMethod: row.rateCalcMethod,
-        amount: row.amount,
-        baseAmount: row.baseAmount
-      }))
+    const rows = data?.list
+    const hasRows = Array.isArray(rows) && rows.length > 0
 
-      formik2.setFieldValue('glTransactions', glTransactions)
-      calculateTotals(glTransactions)
-    }
+    const header = hasRows
+      ? { ...rows[0], date: rows[0].date ? formatDateFromApi(rows[0].date) : null }
+      : formValues
+
+    const glTransactions = hasRows
+      ? rows.map((row, idx) => toGlTransaction(row, idx, formValues?.notes))
+      : formik2.values.glTransactions
+
+    formik2.setValues({
+      ...formik2.values,
+      glTransactions,
+      recordId: header?.recordId ?? null,
+      reference: header?.reference ?? '',
+      date: header?.date ?? null,
+      notes: header?.notes ?? '',
+      currencyRef: header?.currencyRef ?? ''
+    })
+
+    if (hasRows) calculateTotals(glTransactions)
   }, [data])
 
   // useEffect(() => {
@@ -332,48 +336,46 @@ const GeneralLedger = ({ functionId, values, valuesPath, datasetId, onReset, win
       actions={actions}
     >
       <VertLayout>
-        {formik && (
-          <Fixed>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
-                <CustomTextField
-                  name='reference'
-                  label={_labels.reference}
-                  value={formik.reference}
-                  readOnly={true}
-                  maxAccess={access}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <CustomDatePicker
-                  name='date'
-                  label={_labels.date}
-                  value={formik.date}
-                  readOnly={true}
-                  maxAccess={access}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <CustomTextField
-                  name='currency'
-                  label={_labels.currency}
-                  value={formik.currencyRef}
-                  readOnly={true}
-                  maxAccess={access}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <CustomTextField
-                  name='notes'
-                  label={_labels.notes}
-                  value={formik.notes}
-                  readOnly={true}
-                  maxAccess={access}
-                />
-              </Grid>
+        <Fixed>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <CustomTextField
+                name='reference'
+                label={_labels.reference}
+                value={formik2.values?.reference}
+                readOnly={true}
+                maxAccess={access}
+              />
             </Grid>
-          </Fixed>
-        )}
+            <Grid item xs={12} sm={6}>
+              <CustomDatePicker
+                name='date'
+                label={_labels.date}
+                value={formik2.values?.date}
+                readOnly={true}
+                maxAccess={access}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <CustomTextField
+                name='currency'
+                label={_labels.currency}
+                value={formik2.values?.currencyRef}
+                readOnly={true}
+                maxAccess={access}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <CustomTextField
+                name='notes'
+                label={_labels.notes}
+                value={formik2.values?.notes}
+                readOnly={true}
+                maxAccess={access}
+              />
+            </Grid>
+          </Grid>
+        </Fixed>
         <Grow>
           <DataGrid
             onChange={value => {
@@ -382,8 +384,8 @@ const GeneralLedger = ({ functionId, values, valuesPath, datasetId, onReset, win
                 const newRows = value.slice(formik2.values.glTransactions.length)
 
                 const mappedNewRows = newRows.map(row => {
-                  if (!row.notes && formik?.notes) {
-                    return { ...row, notes: formik.notes }
+                  if (!row.notes && formik2.values?.notes) {
+                    return { ...row, notes: formik2.values?.notes }
                   }
 
                   return row
