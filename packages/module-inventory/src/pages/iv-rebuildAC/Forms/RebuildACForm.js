@@ -194,7 +194,6 @@ export default function RebuildACForm({ _labels, maxAccess }) {
             <Grid item xs={12}>
               <ResourceComboBox
                 endpointId={InventoryRepository.Category.qry}
-                parameters=''
                 name='categoryId'
                 label={_labels.itemCategory}
                 valueField='recordId'

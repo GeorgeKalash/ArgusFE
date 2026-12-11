@@ -177,7 +177,6 @@ export default function DimensionalTargetForm ({ labels, recordId, maxAccess, wi
             <Grid item xs={12}>
               <ResourceComboBox
                 endpointId={InventoryRepository.Category.qry}
-                parameters=''
                 name='itemCategoryId'
                 label={labels.itemCategory}
                 valueField='recordId'
