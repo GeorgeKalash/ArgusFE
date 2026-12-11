@@ -70,7 +70,6 @@ export default function PriceForm({ labels, maxAccess, obj, recordId, window, fe
             <Grid item xs={12}>
               <ResourceComboBox
                 endpointId={InventoryRepository.Category.qry}
-                parameters='_pagesize=30&_startAt=0&_name='
                 name='categoryId'
                 label={labels.category}
                 valueField='recordId'
