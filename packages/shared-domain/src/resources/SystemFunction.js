@@ -147,6 +147,8 @@ export const SystemFunction = {
   ScrapAdjustment: Module.Foundry * 100 + 9,
   FixingSalesCancellation: Module.BrokerageTrading * 100 + 4,
   FixingPurchaseCancellation: Module.BrokerageTrading * 100 + 5,
+  MultiCurrencyVoucherReceipt: Module.Financials * 100 + 17,
+  MultiCurrencyVoucherPayment: Module.Financials * 100 + 18,
 }
 
 export const getSystemFunctionModule = functionId => {
