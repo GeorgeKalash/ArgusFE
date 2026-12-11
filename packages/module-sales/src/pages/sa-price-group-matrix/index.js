@@ -11,9 +11,9 @@ import { useWindow } from '@argus/shared-providers/src/providers/windows'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
 import RPBGridToolbar from '@argus/shared-ui/src/components/Shared/RPBGridToolbar'
 import { SaleRepository } from '@argus/repositories/src/repositories/SaleRepository'
-import CategoryPriceGroupForm from './Form/CategoryPriceGroupForm'
+import PriceGroupMatrixForm from './Form/PriceGroupMatrixForm'
 
-const CategoryPriceGroup = () => {
+const PriceGroupMatrix = () => {
   const { getRequest, postRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
   const { stack } = useWindow()
@@ -22,7 +22,7 @@ const CategoryPriceGroup = () => {
     const { _startAt = 0, _pageSize = 50, params } = options
 
     const response = await getRequest({
-      extension: SaleRepository.CategoryPriceGroup.page,
+      extension: SaleRepository.PriceGroupMatrix.page,
       parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}&_params=${params || ''}`
     })
 
@@ -43,8 +43,8 @@ const CategoryPriceGroup = () => {
     invalidate
   } = useResourceQuery({
     queryFn: fetchGridData,
-    endpointId: SaleRepository.CategoryPriceGroup.page,
-    datasetId: ResourceIds.CategoryPriceGroup,
+    endpointId: SaleRepository.PriceGroupMatrix.page,
+    datasetId: ResourceIds.PriceGroupMatrix,
     filter: {
       filterFn: fetchWithFilter
     }
@@ -52,26 +52,39 @@ const CategoryPriceGroup = () => {
 
   const columns = [
     {
-      field: 'pgRef',
-      headerName: labels.pgRef,
+      field: 'priceGroupName',
+      headerName: labels.priceGroup,
       flex: 1
     },
     {
-      field: 'pgName',
-      headerName: labels.pgName,
-      flex: 1
-    },
-
-    {
-      field: 'categoryName',
+      field: 'itemCategoryName',
       headerName: labels.itemCategory,
       flex: 1
     },
     {
-      field: 'unitPrice',
-      headerName: labels.unitPrice,
-      flex: 1,
-      type: 'number',
+      field: 'itemGroupName',
+      headerName: labels.itemGroup,
+      flex: 1
+    },
+    {
+      field: 'metalRef',
+      headerName: labels.metal,
+      flex: 1
+    },
+    {
+      field: 'collectionName',
+      headerName: labels.collection,
+      flex: 1
+    },
+    {
+      field: 'brandName',
+      headerName: labels.brand,
+      flex: 1
+    },
+    {
+      field: 'productionClassName',
+      headerName: labels.productionClass,
+      flex: 1
     }
   ]
 
@@ -80,29 +93,26 @@ const CategoryPriceGroup = () => {
   }
 
   const edit = obj => {
-    openForm(obj)
+    openForm(obj?.recordId)
   }
 
-  async function openForm(record) {
+  function openForm(recordId) {
     stack({
-      Component: CategoryPriceGroupForm,
+      Component: PriceGroupMatrixForm,
       props: {
         labels,
-        record,
-        recordId: record
-          ? String(record.pgId * 10) + String(record.categoryId)
-          : null,
+        recordId,
         maxAccess: access
       },
-      width: 500,
-      height: 300,
-      title: labels.CategoryPriceGroup
+      width: 600,
+      height: 450,
+      title: labels.PriceGroupMatrix 
     })
   }
 
   const del = async obj => {
     await postRequest({
-      extension: SaleRepository.CategoryPriceGroup.del,
+      extension: SaleRepository.PriceGroupMatrix.del,
       record: JSON.stringify(obj)
     })
     invalidate()
@@ -112,7 +122,13 @@ const CategoryPriceGroup = () => {
   return (
     <VertLayout>
       <Fixed>
-        <RPBGridToolbar onAdd={add} hasSearch={false} maxAccess={access} reportName={'SAPGC'} filterBy={filterBy} previewReport={ResourceIds.CategoryPriceGroup}/>
+        <RPBGridToolbar
+          onAdd={add}
+          hasSearch={false}
+          maxAccess={access}
+          reportName={'SAPLM'}
+          filterBy={filterBy}
+        />
       </Fixed>
       <Grow>
         <Table
@@ -133,4 +149,4 @@ const CategoryPriceGroup = () => {
   )
 }
 
-export default CategoryPriceGroup
+export default PriceGroupMatrix
