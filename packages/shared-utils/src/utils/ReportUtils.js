@@ -14,7 +14,8 @@ export const generateReport = async ({
   scId,
   siteId,
   controllerId,
-  previewBtnClicked
+  previewBtnClicked,
+  dxServerUrl
 }) => {
   const buildParameters = () => {
     switch (resourceId) {
@@ -43,7 +44,7 @@ export const generateReport = async ({
   }
 
   const response = await postRequest({
-    url: process.env.NEXT_PUBLIC_REPORT_URL,
+    url: dxServerUrl || process.env.NEXT_PUBLIC_REPORT_URL,
     extension: DevExpressRepository.generate,
     record: JSON.stringify(payload)
   })
