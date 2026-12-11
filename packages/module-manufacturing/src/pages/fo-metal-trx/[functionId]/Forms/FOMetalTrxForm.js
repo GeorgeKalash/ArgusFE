@@ -96,7 +96,8 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
       avgPurity: 0,
       qtyIn: 0,
       qtyOut: 0,
-      deltaQty: 0
+      deltaQty: 0,
+      deltaPurity: 0
     },
     items: [
       {
@@ -276,7 +277,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
     : formik.values?.header?.avgPurity || 0
 
   const totalDesiredPurity = totals.totalDesiredPurity
-  const purityDifference = (headerPurity || 0) - avgPurity
+  const deltaPurity = (headerPurity || 0) - avgPurity
 
   const expectedAlloyQtyPerRow = (qtyAtPurity, qty) => {
     return qtyAtPurity - qty
@@ -390,6 +391,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
           qtyIn: record?.header?.qtyIn ?? 0,
           qtyOut: record?.header?.qtyOut ?? 0,
           deltaQty: record?.header?.deltaQty ?? 0,
+          deltaPurity: formik.values?.header?.deltaPurity ?? 0,
           date: formatDateFromApi(record?.header?.date),
           smeltingMaxAllowedVariation: dtInfo?.smeltingMaxAllowedVariation || null,
           baseSalesMetalPurity: metalInfo?.purity * 1000 || 0,
@@ -729,7 +731,8 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
     formik.setFieldValue('header.qtyIn', qtyInConverted)
     formik.setFieldValue('header.qtyOut', roundTo(qtyOutConverted))
     formik.setFieldValue('header.deltaQty', roundTo(deltaQty))
-  }, [qtyInConverted, qtyOutConverted, deltaQty])
+    formik.setFieldValue('header.deltaPurity', roundTo(deltaPurity))
+  }, [qtyInConverted, qtyOutConverted, deltaQty, deltaPurity])
 
   return (
     <FormShell
@@ -1006,7 +1009,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
                   <CustomNumberField
                     name='header.purityDifference'
                     label={labels.purityDifference}
-                    value={purityDifference}
+                    value={formik.values.header.deltaPurity}
                     maxAccess={maxAccess}
                     readOnly
                   />
