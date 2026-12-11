@@ -695,6 +695,8 @@ export const ResourceIds = {
   ProductionVariety: 42149,
   RawMaterialSites: 42150,
   WorkCenterWIPItems: 42152,
+  MultiCurrencyRV: 31350,
+  MultiCurrencyPV: 31351,
   
   // GL
   GLSalesInvoice: 51604,
@@ -748,6 +750,8 @@ export const ResourceIds = {
   GLJTCheckout: 31631,
   GLFixingSalesCancellation: 38606,
   GLFixingPurchasesCancellation: 38607,
+  GLMultiCurrencyRV: 31636,
+  GLMultiCurrencyPV: 31637,
 
   BtDefaults: 38601,
   CommodityPair: 38101,
