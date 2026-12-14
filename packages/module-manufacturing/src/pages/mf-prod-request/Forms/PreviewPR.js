@@ -245,7 +245,7 @@ const PreviewPR = ({ requestId, plantId, metalId, parentFormik, onSelect, window
     {
       component: 'numberfield',
       label: labels.st_qty,
-      name: 'st_qty',
+      name: 'sts_qty',
       flex: 1,
       props: { 
         readOnly: true
@@ -254,7 +254,7 @@ const PreviewPR = ({ requestId, plantId, metalId, parentFormik, onSelect, window
     {
       component: 'numberfield',
       label: labels.lt_qty,
-      name: 'lt_qty',
+      name: 'lts_qty',
       flex: 1,
       props: { 
         readOnly: true
@@ -266,7 +266,8 @@ const PreviewPR = ({ requestId, plantId, metalId, parentFormik, onSelect, window
       name: 'pcs',
       flex: 1,
       props: { 
-        decimalScale: 2, 
+        decimalScale: 0, 
+        maxLength: 9,
         allowNegative: false ,
       },
       async onChange({ row: { update, newRow } }) {

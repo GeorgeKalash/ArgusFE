@@ -71,7 +71,6 @@ export default function PurityAdjForm({ labels, access, recordId, window }) {
       reference: '',
       siteId,
       status: 1,
-      workCenterId: null,
       qty: 0,
       baseSalesMetalPurity: 0,
       baseSalesMetalRef: '',
@@ -102,7 +101,6 @@ export default function PurityAdjForm({ labels, access, recordId, window }) {
         date: yup.date().required(),
         siteId: yup.number().required(),
         plantId: yup.number().required(),
-        workCenterId: yup.number().required()
       }),
       items: yup.array().of(schema)
     }),
@@ -501,7 +499,6 @@ const calculateTotal = key =>
       if (!recordId) {
         const dtInfo = await onChangeDT(formik?.values?.header?.dtId)
         formik.setFieldValue('header.siteId', dtInfo?.siteId || null)
-        formik.setFieldValue('header.workCenterId', dtInfo?.workCenterId || null)
       }
     })()
   }, [formik.values?.header?.dtId])
@@ -628,26 +625,6 @@ const calculateTotal = key =>
                     onChange={(_, newValue) => formik.setFieldValue('header.siteId', newValue?.recordId || null)}
                     required
                     error={formik.touched.header?.siteId && Boolean(formik.errors.header?.siteId)}
-                  />
-                </Grid>
-                <Grid item xs={12}>
-                  <ResourceComboBox
-                    endpointId={FoundryRepository.PurityAdjustment.combos}
-                    reducer={response => response?.record?.workCenters}
-                    name='header.workCenterId'
-                    label={labels.workCenter}
-                    valueField='recordId'
-                    displayField={['reference', 'name']}
-                    columnsInDropDown={[
-                      { key: 'reference', value: 'Reference' },
-                      { key: 'name', value: 'Name' }
-                    ]}
-                    values={formik.values.header}
-                    required
-                    readOnly={isPosted}
-                    maxAccess={maxAccess}
-                    onChange={(_, newValue) => formik.setFieldValue('header.workCenterId', newValue?.recordId || null)}
-                    error={formik.touched.header?.workCenterId && formik.errors.header?.workCenterId}
                   />
                 </Grid>
               </Grid>

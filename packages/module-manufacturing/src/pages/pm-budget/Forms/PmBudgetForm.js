@@ -215,7 +215,7 @@ export default function PmBudgetForm ({ labels, recordId, maxAccess }) {
       flex: 2,
       props: {
         endpointId: InventoryRepository.Category.qry,
-        parameters: `_pagesize=100&_startAt=0&_name=`,
+        parameters: ``,
         displayField: 'name',
         valueField: 'recordId',
         mapping: [

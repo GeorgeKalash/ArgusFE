@@ -255,7 +255,8 @@ const PreviewPR2 = ({ requestId, parentFormik, metalId, onSelect, window }) => {
       name: 'pcs',
       flex: 1,
       props: { 
-        decimalScale: 2, 
+        decimalScale: 0, 
+        maxLength: 9,
         allowNegative: false ,
       },
       async onChange({ row: { update, newRow } }) {

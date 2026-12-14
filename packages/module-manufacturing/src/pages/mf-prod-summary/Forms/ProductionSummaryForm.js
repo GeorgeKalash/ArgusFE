@@ -33,6 +33,7 @@ import LineNotes from '@argus/shared-ui/src/components/Shared/LineNote'
 import ItemDetailsTable from './ItemDetailsTable'
 import ItemSize from '@argus/shared-ui/src/components/Shared/ItemSize'
 import ImportForm from '@argus/shared-ui/src/components/Shared/ImportForm'
+import ImageViewer from '@argus/shared-ui/src/components/Shared/ImageViewer'
 
 export default function ProductionSummaryForm({ recordId, labels, access, window }) {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -97,7 +98,8 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       header: yup.object({
         date: yup.date().required(),
         fiscalYear: yup.number().required(),
-        periodId: yup.number().required()
+        periodId: yup.number().required(),
+        type: yup.number().required()
       }),
       items: yup.array().of(schema)
     }),
@@ -251,7 +253,8 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
           items: (res?.list || []).map(item => {
             return {
               ...item,
-              requestQty: item?.qty || 0
+              requestQty: item?.qty || 0,
+              requestPcs: item?.pcs || 0
             }
           })
         })
@@ -351,6 +354,33 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
   }
 
   const columns = [
+    {
+      component: 'button',
+      name: 'image',
+      flex: 1,
+      label: labels.image,
+      props: {
+        imgSrc:'/images/buttonsIcons/attachment.png', 
+        color: '#3a3a3a',
+        onCondition: row => ({
+          disabled: !row?.itemId 
+        })
+      },
+      onClick: async (e, row) => {
+        const result = await getRequest({
+          extension: SystemRepository.Attachment.get,
+          parameters: `_resourceId=${ResourceIds.Item}&_seqNo=${0}&_recordId=${row?.itemId}`
+        })
+        
+        stack({
+          Component: ImageViewer,
+          props: {
+            imageUrl: result?.record?.url || '/images/emptyPhoto.jpg',
+            title: row?.sku
+          }
+        })
+      }
+    },
     {
       component: 'resourcelookup',
       label: labels.sku,
@@ -513,6 +543,15 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
         decimalScale: 2,
         maxLength: 10,
         allowNegative: false
+      }
+    },
+    {
+      component: 'numberfield',
+      label: labels.requestPcs,
+      name: 'requestPcs',
+      flex: 1,
+      props: {
+        readOnly: true
       }
     },
     {
@@ -734,6 +773,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
                       formik.setFieldValue('header.typeName', '')
                       formik.setFieldValue('header.type', null)
                     }}
+                    required
                     onChange={(_, newValue) => {
                       const type = newValue?.key ? parseFloat(newValue?.key) : null
                       const hasFilledItems = formik.values.items?.some(item => item.itemId)
@@ -749,6 +789,26 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
                     }}
                     error={formik.touched?.header?.type && Boolean(formik.errors?.header?.type)}
                     maxAccess={maxAccess}
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <ResourceComboBox
+                    endpointId={SystemRepository.Plant.qry}
+                    name='header.plantId'
+                    label={labels.plant}
+                    valueField='recordId'
+                    displayField={['reference', 'name']}
+                    columnsInDropDown={[
+                      { key: 'reference', value: 'Reference' },
+                      { key: 'name', value: 'Name' }
+                    ]}
+                    values={formik?.values?.header}
+                    readOnly={isPosted}
+                    maxAccess={maxAccess}
+                    onChange={(_, newValue) => {
+                      formik.setFieldValue('header.plantId', newValue?.recordId || null)
+                    }}
+                    error={formik?.touched?.header?.plantId && Boolean(formik?.errors?.header?.plantId)}
                   />
                 </Grid>
                 <Grid item xs={12}>
