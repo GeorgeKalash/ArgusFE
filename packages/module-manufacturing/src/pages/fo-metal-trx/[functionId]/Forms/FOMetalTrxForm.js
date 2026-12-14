@@ -84,7 +84,6 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
       reference: '',
       siteId,
       status: 1,
-      workCenterId: null,
       itemId: null,
       qty: null,
       extendedAlloy: 0,
@@ -92,13 +91,13 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
       purity: null,
       metalId: null,
       smeltingMaxAllowedVariation: null,
-      notes: '',
       baseSalesMetalPurity: 0,
       baseSalesMetalRef: '',
       avgPurity: 0,
       qtyIn: 0,
       qtyOut: 0,
-      deltaQty: 0
+      deltaQty: 0,
+      deltaPurity: 0
     },
     items: [
       {
@@ -130,7 +129,6 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
         date: yup.date().required(),
         siteId: yup.number().required(),
         plantId: yup.number().required(),
-        workCenterId: yup.number().required(),
         metalId: yup.number().required()
       }),
       items: yup
@@ -283,6 +281,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
     : formik.values?.header?.avgPurity || 0
 
   const totalDesiredPurity = totals.totalDesiredPurity
+  const deltaPurity =  recalc ? (headerPurity || 0) - avgPurity : formik.values?.header?.deltaPurity || 0
 
   const expectedAlloyQtyPerRow = (qtyAtPurity, qty) => {
     return qtyAtPurity - qty
@@ -396,6 +395,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
           qtyIn: record?.header?.qtyIn ?? 0,
           qtyOut: record?.header?.qtyOut ?? 0,
           deltaQty: record?.header?.deltaQty ?? 0,
+          deltaPurity: record?.header?.deltaPurity ?? 0,
           date: formatDateFromApi(record?.header?.date),
           smeltingMaxAllowedVariation: dtInfo?.smeltingMaxAllowedVariation || null,
           baseSalesMetalPurity: metalInfo?.purity * 1000 || 0,
@@ -737,7 +737,6 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
       if (!recordId) {
         const dtInfo = await onChangeDT(formik?.values?.header?.dtId)
         formik.setFieldValue('header.siteId', dtInfo?.siteId || null)
-        formik.setFieldValue('header.workCenterId', dtInfo?.workCenterId || null)
         formik.setFieldValue('header.smeltingMaxAllowedVariation', dtInfo?.smeltingMaxAllowedVariation || null)
       }
     })()
@@ -784,7 +783,8 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
     formik.setFieldValue('header.deltaQty', roundTo(deltaQty))
     formik.setFieldValue('header.qtyVariation', roundTo(qtyVariation))
     formik.setFieldValue('header.totalQtyVariation', roundTo(totalQtyVariation))
-  }, [qtyInConverted, qtyOutConverted, deltaQty, qtyVariation, totalQtyVariation])
+    formik.setFieldValue('header.deltaPurity', roundTo(deltaPurity))
+  }, [qtyInConverted, qtyOutConverted, deltaQty, qtyVariation, totalQtyVariation, deltaPurity])
 
   return (
     <FormShell
@@ -891,25 +891,6 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
                     error={formik.touched.header?.siteId && Boolean(formik.errors.header?.siteId)}
                   />
                 </Grid>
-                <Grid item xs={12}>
-                  <ResourceComboBox
-                    endpointId={ManufacturingRepository.WorkCenter.qry}
-                    name='header.workCenterId'
-                    label={labels.workCenter}
-                    valueField='recordId'
-                    displayField={['reference', 'name']}
-                    columnsInDropDown={[
-                      { key: 'reference', value: 'Reference' },
-                      { key: 'name', value: 'Name' }
-                    ]}
-                    values={formik.values.header}
-                    required
-                    readOnly={isPosted}
-                    maxAccess={maxAccess}
-                    onChange={(_, newValue) => formik.setFieldValue('header.workCenterId', newValue?.recordId || null)}
-                    error={formik.touched.header?.workCenterId && formik.errors.header?.workCenterId}
-                  />
-                </Grid>
               </Grid>
             </Grid>
             <Grid item xs={4}>
@@ -975,6 +956,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
                     label={labels.purity}
                     readOnly={isPosted}
                     onBlur={e => {
+                      setRecalc(true)
                       let value = e.target.value
                       updatePurityRelatedFields(value)
                       formik.setFieldValue('header.purity', value)
@@ -984,6 +966,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
                     decimalScale={3}
                     allowNegative={false}
                     onClear={() => {
+                      setRecalc(true)
                       updatePurityRelatedFields(0)
                       formik.setFieldValue('header.purity', '')
                     }}
@@ -1050,20 +1033,6 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
             </Grid>
             <Grid item xs={4} sx={{ pl: 2, pt: 3 }}>
               <Grid container spacing={2}>
-                <Grid item xs={12}>
-                  <CustomTextArea
-                      name='header.notes'
-                      label={labels.notes}
-                      value={formik.values.header?.notes}
-                      rows={4}
-                      maxLength='200'
-                      readOnly={isPosted}
-                      maxAccess={maxAccess}
-                      onChange={e => formik.setFieldValue('header.notes', e.target.value)}
-                      onClear={() => formik.setFieldValue('header.notes', '')}
-                      error={formik.touched.header?.notes && Boolean(formik.errors.header?.notes)}
-                  />
-                </Grid>
                 {!isMetalSmelting && (
                   <Grid item xs={12}>
                     <CustomNumberField
@@ -1113,6 +1082,15 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
                       readOnly
                     />
                 </Grid>
+                <Grid item xs={12}>
+                  <CustomNumberField
+                    name='header.purityDifference'
+                    label={labels.purityDifference}
+                    value={formik.values.header.deltaPurity}
+                    maxAccess={maxAccess}
+                    readOnly
+                  />
+              </Grid>
               </Grid>
             </Grid>
             
