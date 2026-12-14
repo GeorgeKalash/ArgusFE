@@ -281,7 +281,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
     : formik.values?.header?.avgPurity || 0
 
   const totalDesiredPurity = totals.totalDesiredPurity
-  const deltaPurity = (headerPurity || 0) - avgPurity
+  const deltaPurity =  recalc ? (headerPurity || 0) - avgPurity : formik.values?.header?.deltaPurity || 0
 
   const expectedAlloyQtyPerRow = (qtyAtPurity, qty) => {
     return qtyAtPurity - qty
@@ -395,7 +395,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
           qtyIn: record?.header?.qtyIn ?? 0,
           qtyOut: record?.header?.qtyOut ?? 0,
           deltaQty: record?.header?.deltaQty ?? 0,
-          deltaPurity: formik.values?.header?.deltaPurity ?? 0,
+          deltaPurity: record?.header?.deltaPurity ?? 0,
           date: formatDateFromApi(record?.header?.date),
           smeltingMaxAllowedVariation: dtInfo?.smeltingMaxAllowedVariation || null,
           baseSalesMetalPurity: metalInfo?.purity * 1000 || 0,
@@ -956,6 +956,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
                     label={labels.purity}
                     readOnly={isPosted}
                     onBlur={e => {
+                      setRecalc(true)
                       let value = e.target.value
                       updatePurityRelatedFields(value)
                       formik.setFieldValue('header.purity', value)
@@ -965,6 +966,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
                     decimalScale={3}
                     allowNegative={false}
                     onClear={() => {
+                      setRecalc(true)
                       updatePurityRelatedFields(0)
                       formik.setFieldValue('header.purity', '')
                     }}
