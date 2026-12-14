@@ -131,7 +131,7 @@ const Table = ({
           return {
             ...col,
             valueGetter: ({ data }) => parseDateValue(data?.[col.field]),
-            cellRenderer: params => params?.value && formatDateTimeDefault(`/Date(${params?.value})/`, col?.dateFormat),
+            cellRenderer: params => params?.value && formatDateTimeDefault(`/Date(${params?.value})/`, col?.dateFormat, true, col?.props?.useUTC),
             comparator: dateComparator,
             sortable: !disableSorting,
             filter: DateFilter,
