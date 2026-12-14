@@ -229,17 +229,20 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
     let qtyOutConverted = 0
     let totalRmQty = 0
     let totalDesiredPurity = 0
+    let totalQtyVariation = 0
 
     items.forEach(item => {
       const qty = item.qty || 0
       const rmQty = item.rmQty || 0
       const expectedAlloyQty = item.expectedAlloyQty || 0
       const purity = item.purity || 0
+      const qtyVariation = item.qtyVariation || 0
 
       qtyOut += qty
       qtyOutConverted += rmQty
       expectedAlloy += expectedAlloyQty
       totalRmQty += rmQty
+      totalQtyVariation += qtyVariation
       
       if (item.type == 2) {
         totalAlloy += qty
@@ -256,7 +259,8 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
       expectedAlloy,
       qtyOutConverted,
       totalRmQty,
-      totalDesiredPurity
+      totalDesiredPurity,
+      totalQtyVariation
     }
   }
 
@@ -459,7 +463,8 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
         mapping: [
           { from: 'itemName', to: 'itemName' },
           { from: 'itemId', to: 'itemId' },
-          { from: 'sku', to: 'sku' }
+          { from: 'sku', to: 'sku' },
+          { from: 'purity', to: 'itemPurity' }
         ],
         columnsInDropDown: [
           { key: 'sku', value: 'SKU' },
@@ -473,8 +478,16 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
       onChange: async ({ row: { update, newRow } }) => {
         if (!newRow?.itemId) return
         const currentCost = await getUnitCost(newRow?.itemId)
+        const itemPurity = (newRow?.itemPurity || 0) * 1000
+
         update({
           currentCost: currentCost || 0,
+          itemPurity,
+          ...(!isMetalSmelting && {
+            qtyVariation:
+              (itemPurity - (newRow?.purity || 0)) *
+              (newRow?.qty || 0)
+          })
         })
       },
       flex: 1.5
@@ -508,9 +521,25 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
           ? roundTo(((newRow?.qty || 0) * (newRow?.purity || 0)) / formik.values?.header?.baseSalesMetalPurity)
           : 0
 
-          update({ expectedAlloyQty, qtyAtPurity, rmQty, qty: newRow?.qty || 0 })
+          update({ 
+            expectedAlloyQty, 
+            qtyAtPurity, 
+            rmQty, 
+            qty: newRow?.qty || 0,
+            ...(!isMetalSmelting && {
+              qtyVariation:
+                ((newRow?.itemPurity || 0) - (newRow?.purity || 0)) *
+                (newRow?.qty || 0)
+              })
+            })
         }
-        else update({ qty: newRow?.qty || 0 })
+        else update({ qty: newRow?.qty || 0,
+              ...(!isMetalSmelting && {
+              qtyVariation:
+                ((newRow?.itemPurity || 0) - (newRow?.purity || 0)) *
+                (newRow?.qty || 0)
+              }) 
+            })
       }
     },
     {
@@ -532,13 +561,32 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
           ? roundTo(((newRow?.qty || 0) * (newRow?.purity || 0)) / formik.values?.header?.baseSalesMetalPurity)
           : 0
 
-          update({ expectedAlloyQty, qtyAtPurity, rmQty})
+          update({ 
+            expectedAlloyQty, 
+            qtyAtPurity, 
+            rmQty,
+            ...(!isMetalSmelting && {
+              qtyVariation:
+                ((newRow?.itemPurity || 0) - (newRow?.purity || 0)) *
+                (newRow?.qty || 0)
+            })
+          })
         }
       },
       propsReducer({ row, props }) {
         return { ...props, readOnly: row.type == 2 }
       }
     },
+    ...(!isMetalSmelting
+      ? [
+          {
+            component: 'numberfield',
+            name: 'qtyVariation',
+            label: labels.qtyVariation,
+            props: { maxLength: 12, decimalScale: 2, readOnly: true }
+          }
+        ]
+      : []),
     {
       component: 'numberfield',
       name: 'rmQty',
@@ -649,7 +697,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
       parameters: `_itemId=${itemId}`
     })
 
-    return res?.record?.metalId || null
+    return res?.record || {}
   }
 
   async function onChangeDT(dtId) {
@@ -725,6 +773,8 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
 
   const qtyOutConverted = totals.qtyOutConverted
   const qtyInConverted = qtyIn * headerPurity / baseSalesMetalPurity
+  const totalQtyVariation = totals.totalQtyVariation
+  const qtyVariation = ((formik.values?.header?.itemPurity || 0) - (formik.values?.header?.purity || 0)) * (formik.values?.header?.qty || 0)
 
   const deltaQty = qtyInConverted - qtyOutConverted
 
@@ -732,7 +782,9 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
     formik.setFieldValue('header.qtyIn', qtyInConverted)
     formik.setFieldValue('header.qtyOut', roundTo(qtyOutConverted))
     formik.setFieldValue('header.deltaQty', roundTo(deltaQty))
-  }, [qtyInConverted, qtyOutConverted, deltaQty])
+    formik.setFieldValue('header.qtyVariation', roundTo(qtyVariation))
+    formik.setFieldValue('header.totalQtyVariation', roundTo(totalQtyVariation))
+  }, [qtyInConverted, qtyOutConverted, deltaQty, qtyVariation, totalQtyVariation])
 
   return (
     <FormShell
@@ -897,7 +949,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
                     onChange={async (_, newValue) => {
                       formik.setFieldValue('header.sku', null)
                       const metal = await getItemMetal(newValue?.recordId)
-                      if (newValue?.recordId && metal != formik.values.header.metalId) {
+                      if (newValue?.recordId && metal?.metalId != formik.values.header.metalId) {
                         stackError({
                           message: labels.metalMismatch
                         })
@@ -906,6 +958,7 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
 
                         return
                       }
+                      formik.setFieldValue('header.itemPurity', (metal?.metalPurity * 1000) || 0)
                       formik.setFieldValue('header.itemName', newValue?.name || '')
                       formik.setFieldValue('header.sku', newValue?.sku || '')
                       formik.setFieldValue('header.itemId', newValue?.recordId || null)
@@ -1011,6 +1064,28 @@ export default function FOMetalTrxForm({ labels, access, recordId, functionId, g
                       error={formik.touched.header?.notes && Boolean(formik.errors.header?.notes)}
                   />
                 </Grid>
+                {!isMetalSmelting && (
+                  <Grid item xs={12}>
+                    <CustomNumberField
+                      name='header.qtyVariation'
+                      label={labels.qtyVariation}
+                      value={formik.values.header.qtyVariation}
+                      maxAccess={maxAccess}
+                      readOnly
+                    />
+                  </Grid>
+                )}
+                {!isMetalSmelting && (
+                  <Grid item xs={12}>
+                    <CustomNumberField
+                      name='header.totalQtyVariation'
+                      label={labels.totalQtyVariation}
+                      value={formik.values.header.totalQtyVariation}
+                      maxAccess={maxAccess}
+                      readOnly
+                    />
+                  </Grid>
+                )}
                 <Grid item xs={12}>
                   <CustomNumberField
                     name='header.qtyIn'
