@@ -36,6 +36,7 @@ import ItemWindow from '@argus/shared-ui/src/components/Shared/ItemWindow'
 import ItemSize from '@argus/shared-ui/src/components/Shared/ItemSize'
 import ImportForm from '@argus/shared-ui/src/components/Shared/ImportForm'
 import ImageViewer from '@argus/shared-ui/src/components/Shared/ImageViewer'
+import ConfirmationDialog from '@argus/shared-ui/src/components/ConfirmationDialog'
 
 const PROD_REQ_TYPE = {
   TopSales: 1,
@@ -117,24 +118,33 @@ export default function ProductionRequestForm({ recordId, labels, access, window
         plantId: yup.number().required(),
         fiscalYear: yup.number().required(),
         periodName: yup.string().required(),
-        type: yup.number().required(),
+        type: yup.number().required()
       }),
-      items: yup.array().of(
-        yup.object().shape({
-          sku: yup.string().required(),
-          qty: yup.number().required(),
-          pcs: yup.number().required().moreThan(0)
-        })
-      )
+      items: yup.array().when('header', {
+        is: header => Number(header?.type) === PROD_REQ_TYPE.SpecialOrder,
+        then: schema => schema,
+        otherwise: schema =>
+          schema
+            .min(1)
+            .of(
+              yup.object().shape({
+                sku: yup.string().required(),
+                qty: yup.number().required(),
+                pcs: yup.number().required().moreThan(0)
+              })
+            )
+      })
     }),
     onSubmit: async obj => {
-      const items = obj.items.map(({ sizes, note, ...item }, index) => ({
+      const isType3 = Number(obj.header.type) === PROD_REQ_TYPE.SpecialOrder
+      const sourceItems = isType3 ? obj.items.filter(item => item.sku) : obj.items
+      const items = sourceItems.map(({ sizes, note, ...item }, index) => ({
         ...item,
         requestId: recordId,
         seqNo: index + 1
       }))
 
-      const sizes = obj.items.flatMap((item, index) =>
+      const sizes = sourceItems.flatMap((item, index) =>
         (item.sizes || [])
           .filter(s => s.sizeId)
           .map((s, i) => ({
@@ -147,7 +157,7 @@ export default function ProductionRequestForm({ recordId, labels, access, window
           }))
       )
 
-      const notes = obj.items.flatMap((item, index) => {
+      const notes = sourceItems.flatMap((item, index) => {
         const text = (item.note || '').trim()
 
         if (!text) return []
@@ -548,6 +558,28 @@ export default function ProductionRequestForm({ recordId, labels, access, window
     })
   }
 
+  function clearGrid() {
+   stack({
+      Component: ConfirmationDialog,
+      props: {
+        DialogText: labels.clearMsg,
+        fullScreen: false,
+        close: true,
+        okButtonAction: () => { 
+          formik.setFieldValue('items', initialValues.items)   
+          setDisablePreview(false)
+          if (formik.values?.header?.type === PROD_REQ_TYPE.SpecialOrder) formik.handleSubmit()
+        }
+      },
+      width: 400,
+      height: 150,
+      expandable: false,
+      refresh: false,
+      draggable: false,
+      title: platformLabels.ClearConfirmation
+    })
+  }
+
   const actions = [
     {
       key: 'ImportCSV',
@@ -573,6 +605,12 @@ export default function ProductionRequestForm({ recordId, labels, access, window
       condition: !isPosted,
       onClick: onPost,
       disabled: !editMode
+    },
+    {
+      key: 'Delete',
+      condition: true,
+      onClick: clearGrid,
+      disabled: isPosted || !formik.values?.items?.some(item => item?.sku)
     }
   ]
 
@@ -805,8 +843,7 @@ export default function ProductionRequestForm({ recordId, labels, access, window
       props: {
         decimalScale: 0,
         maxLength: 9,
-        allowNegative: false,
-        readOnly: canPreview
+        allowNegative: false
       },
       async onChange({ row: { update, newRow } }) {
         let  qty=0
@@ -1077,6 +1114,7 @@ export default function ProductionRequestForm({ recordId, labels, access, window
             maxAccess={maxAccess}
             enableFilters
             name='items'
+            showCounterColumn={true}
             highlightRow={{
               condition: row => !!row?.note?.trim(),
               color: () => '#f9f763'

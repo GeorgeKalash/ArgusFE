@@ -305,6 +305,7 @@ const PreviewPR2 = ({ requestId, parentFormik, metalId, onSelect, window }) => {
             allowDelete={false}
             allowAddNewLine={false}
             maxAccess={maxAccess}
+            showCounterColumn={true}
           />
         </Grow>
       </VertLayout>
