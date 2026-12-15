@@ -1426,6 +1426,7 @@ export default function SaleTransactionForm({
   async function fillClientData(clientObject) {
     const clientId = clientObject?.recordId
     if (!clientId) {
+      formik.setFieldValue('header.contactId', null)
       formik.setFieldValue('header.clientId', null)
       formik.setFieldValue('header.clientName', null)
       formik.setFieldValue('header.clientRef', null)
@@ -1463,7 +1464,8 @@ export default function SaleTransactionForm({
         billAddress: res?.address,
         creditLimit: accountLimit?.limit ?? 0,
         accountId: clientObject?.accountId,
-        balance: res?.accountBalance?.balance
+        balance: res?.accountBalance?.balance,
+        contactId: null
       }
     })
 
