@@ -50,7 +50,8 @@ export default function ChangeClient({ formValues, onSubmit, window }) {
           clientRef: values.changeToRef,
           billAddressId: values.changeBillAddressId,
           billAddress: values.changeBill,
-          szId: values.changeSzId
+          szId: values.changeSzId,
+          contactId: null
         }
 
         onSubmit(fields)
