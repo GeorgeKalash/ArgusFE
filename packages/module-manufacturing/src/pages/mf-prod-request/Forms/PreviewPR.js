@@ -315,6 +315,7 @@ const PreviewPR = ({ requestId, plantId, metalId, parentFormik, onSelect, window
             allowDelete={false}
             allowAddNewLine={false}
             enableFilters={true}
+            showCounterColumn={true}
             maxAccess={maxAccess}/>
         </Grow>
       </VertLayout>
