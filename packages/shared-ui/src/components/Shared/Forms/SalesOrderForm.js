@@ -52,6 +52,8 @@ import ProductionOrderForm from '@argus/shared-ui/src/components/Shared/Forms/Pr
 import { DefaultsContext } from '@argus/shared-providers/src/providers/DefaultsContext'
 import SaleTransactionForm from '@argus/shared-ui/src/components/Shared/Forms/SaleTransactionForm'
 import { roundTo } from '@argus/shared-domain/src/lib/numberField-helper'
+import dayjs from 'dayjs'
+import CustomTimePicker from '@argus/shared-ui/src/components/Inputs/CustomTimePicker'
 
 const SalesOrderForm = ({ recordId, currency, window }) => {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -104,6 +106,7 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
     dtId: null,
     reference: '',
     date: new Date(),
+    time: dayjs(),
     dueDate: new Date(),
     expectedDeliveryDate: null,
     plantId: null,
@@ -217,6 +220,7 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
       const copy = { ...obj }
       delete copy.items
       copy.date = formatDateToApi(copy.date)
+      copy.time = copy.time ? dayjs(copy.time).format('HH:mm') : null
       copy.dueDate = formatDateToApi(copy.dueDate)
       copy.expectedDeliveryDate = copy.expectedDeliveryDate ? formatDateToApi(copy.expectedDeliveryDate) : null
       copy.miscAmount = copy.miscAmount || 0
@@ -315,8 +319,8 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
     }
   }
 
-  async function getOnHand (rowValues) {
-    if (!rowValues?.itemId && !rowValues.siteId) return 0
+  async function getOnHand(rowValues) {
+    if (!rowValues?.itemId || !rowValues.siteId) return 0
 
     const res = await getRequest({
       extension: InventoryRepository.Availability.get,
@@ -888,6 +892,7 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
     formik.resetForm({
       values: {
         ...header,
+        time: header?.time ? dayjs(header.time, 'HH:mm') : null,
         currentDiscount:
           header?.tdType == 1 || header?.tdType == null
             ? header?.tdAmount
@@ -1367,7 +1372,7 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
         const plant = defaultValues.userDefaultsList.plantId
         const salesPerson = defaultValues.userDefaultsList.spId
         const validSpId = await validateSalesPerson(parseInt(salesPerson))
-        formik.setFieldValue('siteId', parseInt(siteId))
+        formik.setFieldValue('siteId', siteId)
         formik.setFieldValue('spId', validSpId)
         formik.setFieldValue('plantId', parseInt(plant))
       }
@@ -1486,7 +1491,7 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
                     error={formik.touched.reference && Boolean(formik.errors.reference)}
                   />
                 </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={2}>
                   <CustomDatePicker
                     name='date'
                     required
@@ -1498,6 +1503,19 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
                     maxAccess={maxAccess}
                     onClear={() => formik.setFieldValue('date', '')}
                     error={formik.touched.date && Boolean(formik.errors.date)}
+                  />
+                </Grid>
+                <Grid item xs={2}>
+                  <CustomTimePicker
+                    label={labels.time}
+                    name='time'
+                    value={formik.values.time}
+                    onChange={formik.setFieldValue}
+                    onClear={() => formik.setFieldValue('time', null)}
+                    use24Hour
+                    readOnly={isClosed}
+                    maxAccess={maxAccess}
+                    error={formik.touched.time && Boolean(formik.errors.time)}
                   />
                 </Grid>
                 <Grid item xs={4}>
