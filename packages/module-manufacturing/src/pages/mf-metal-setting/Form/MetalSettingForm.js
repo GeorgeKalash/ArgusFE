@@ -30,7 +30,8 @@ export default function MetalSettingsForm({ labels, maxAccess, record, recordId 
       metalColorId: null,
       damageNonMetalItemId: null,
       damageMetalItemId: null,
-      sfItemId: null
+      sfItemId: null,
+      wipItemId: null
     },
     maxAccess,
     validationSchema: yup.object({
@@ -181,6 +182,30 @@ export default function MetalSettingsForm({ labels, maxAccess, record, recordId 
                 }}
                 displayFieldWidth={2}
                 errorCheck={'sfItemId'}
+                maxAccess={maxAccess}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <ResourceLookup
+                endpointId={InventoryRepository.Item.snapshot}
+                name='wipItemId'
+                label={labels.wipItem}
+                valueField='sku'
+                displayField='name'
+                valueShow='wipItemSku'
+                secondValueShow='wipItemName'
+                form={formik}
+                columnsInDropDown={[
+                  { key: 'sku', value: 'SKU' },
+                  { key: 'name', value: 'Name' }
+                ]}
+                onChange={(_, newValue) => {
+                  formik.setFieldValue('wipItemName', newValue?.name || '')
+                  formik.setFieldValue('wipItemSku', newValue?.sku || '')
+                  formik.setFieldValue('wipItemId', newValue?.recordId || null)
+                }}
+                displayFieldWidth={2}
+                errorCheck={'wipItemId'}
                 maxAccess={maxAccess}
               />
             </Grid>
