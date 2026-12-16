@@ -55,6 +55,13 @@ export default function BalanceTransferForm({
     enabled: !recordId
   })
 
+  const repositories = {
+    [SystemFunction.BalanceTransferPurchase]: FinancialRepository.BalanceTransferPurchases,
+    [SystemFunction.BalanceTransferSales]: FinancialRepository.BalanceTransferSales
+  };
+
+  const getEndpoint = (functionId) => repositories[Number(functionId)] ?? null;
+
   const defaultCurrency = systemDefaults?.list?.find(({ key }) => key === 'baseCurrencyId')?.value
   const defaultPlant = userDefaults?.list?.find(({ key }) => key === 'plantId')?.value
 
@@ -96,10 +103,7 @@ export default function BalanceTransferForm({
       const { fromAccountName, fromAccountRef, templateId, ...rest } = obj
 
       const response = await postRequest({
-        extension:
-          resourceId === ResourceIds.BalanceTransferPurchase
-            ? FinancialRepository.BalanceTransferPurchases.set
-            : FinancialRepository.BalanceTransferSales.set,
+        extension: getEndpoint(functionId).set,
         record: JSON.stringify({ ...rest, date: formatDateToApi(rest.date), toAccountId: rest.fromAccountId })
       })
 
@@ -158,9 +162,7 @@ export default function BalanceTransferForm({
 
   const onUnpost = async () => {
     await postRequest({
-      extension: Number(functionId) === SystemFunction.BalanceTransferPurchase
-            ? FinancialRepository.BalanceTransferPurchases.unpost
-            : FinancialRepository.BalanceTransferSales.unpost,
+      extension: getEndpoint(functionId).unpost,
       record: JSON.stringify({ ...rest, date: formatDateToApi(rest.date), toAccountId: rest.fromAccountId })
     })
 
