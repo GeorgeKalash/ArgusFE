@@ -246,10 +246,12 @@ export const FinancialRepository = {
     snapshot: service + 'snapshotTFR'
   },
   BalanceTransferSales: {
-    set: service + 'setTFS'
+    set: service + 'setTFS',
+    unpost: service + 'unpostTFS'
   },
   BalanceTransferPurchases: {
-    set: service + 'setTFP'
+    set: service + 'setTFP',
+    unpost: service + 'unpostTFP'
   },
   PaymentReasons: {
     qry: service + 'qryPR',
