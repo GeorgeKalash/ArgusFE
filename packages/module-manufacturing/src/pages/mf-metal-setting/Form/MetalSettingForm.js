@@ -187,7 +187,10 @@ export default function MetalSettingsForm({ labels, maxAccess, record, recordId 
             </Grid>
             <Grid item xs={12}>
               <ResourceLookup
-                endpointId={InventoryRepository.Item.snapshot}
+                endpointId={InventoryRepository.Item.snapshot3}
+                parameters={{
+                  _productionLevel: 4
+                }}
                 name='wipItemId'
                 label={labels.wipItem}
                 valueField='sku'
