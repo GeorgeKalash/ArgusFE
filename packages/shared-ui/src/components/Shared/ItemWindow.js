@@ -39,7 +39,6 @@ const ItemWindow = ({ obj, window, onSuccess }) => {
     _isMetal: false,
     _metal: null,
     nraId: null,
-    productionLevel: null,
     _dmgId: dmgId || null,
     packB: null,
     retailSettings: []
