@@ -151,6 +151,7 @@ export default function ChartOfAccountsForm({ labels, maxAccess, recordId }) {
                 label={labels.description}
                 value={formik.values.description}
                 maxAccess={maxAccess}
+                maxLength='100'
                 onChange={formik.handleChange}
                 onClear={() => formik.setFieldValue('description', '')}
                 error={formik.touched.description && Boolean(formik.errors.description)}
