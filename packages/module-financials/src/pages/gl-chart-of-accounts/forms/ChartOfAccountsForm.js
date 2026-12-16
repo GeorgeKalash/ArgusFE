@@ -46,7 +46,6 @@ export default function ChartOfAccountsForm({ labels, maxAccess, recordId }) {
     validationSchema: yup.object({
       name: yup.string().required(),
       activeStatus: yup.number().required(),
-      description: yup.string().required(),
       sgId: yup
         .number()
         .nullable()
@@ -151,7 +150,6 @@ export default function ChartOfAccountsForm({ labels, maxAccess, recordId }) {
                 name='description'
                 label={labels.description}
                 value={formik.values.description}
-                required
                 maxAccess={maxAccess}
                 onChange={formik.handleChange}
                 onClear={() => formik.setFieldValue('description', '')}
