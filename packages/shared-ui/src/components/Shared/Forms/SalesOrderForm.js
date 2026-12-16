@@ -52,6 +52,8 @@ import ProductionOrderForm from '@argus/shared-ui/src/components/Shared/Forms/Pr
 import { DefaultsContext } from '@argus/shared-providers/src/providers/DefaultsContext'
 import SaleTransactionForm from '@argus/shared-ui/src/components/Shared/Forms/SaleTransactionForm'
 import { roundTo } from '@argus/shared-domain/src/lib/numberField-helper'
+import dayjs from 'dayjs'
+import CustomTimePicker from '@argus/shared-ui/src/components/Inputs/CustomTimePicker'
 
 const SalesOrderForm = ({ recordId, currency, window }) => {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -104,6 +106,7 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
     dtId: null,
     reference: '',
     date: new Date(),
+    time: dayjs(),
     dueDate: new Date(),
     expectedDeliveryDate: null,
     plantId: null,
@@ -214,52 +217,43 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
       items: yup.array().of(schema)
     }),
     onSubmit: async obj => {
-      const copy = { ...obj }
-      delete copy.items
-      copy.date = formatDateToApi(copy.date)
-      copy.dueDate = formatDateToApi(copy.dueDate)
-      copy.expectedDeliveryDate = copy.expectedDeliveryDate ? formatDateToApi(copy.expectedDeliveryDate) : null
-      copy.miscAmount = copy.miscAmount || 0
+      const { items, ...header } = obj
 
-      if (!obj.rateCalcMethod) delete copy.rateCalcMethod
-
-      if (copy.serializedAddress) {
-        const addressData = {
-          clientId: copy.clientId,
-          address: address
-        }
-        const addressRes = await postRequest({
-          extension: SaleRepository.Address.set,
-          record: JSON.stringify(addressData)
-        })
-        copy.shipToAddressId = addressRes.recordId
-      }
-
-      const updatedRows = obj.items
-        .filter(row => Object.values(requiredFields)?.every(fn => fn(row)))
-        ?.map((itemDetails, index) => {
-          const { physicalProperty, ...rest } = itemDetails
-
-          return {
-            ...rest,
+      const payload = {
+        header: {
+          ...header,
+          date: formatDateToApi(header.date),
+          time: header.time ? dayjs(header.time).format('HH:mm') : null,
+          dueDate: formatDateToApi(header.dueDate),
+          expectedDeliveryDate: header.expectedDeliveryDate ? formatDateToApi(header.expectedDeliveryDate) : null,
+          miscAmount: header.miscAmount || 0
+        },
+        items: items
+          .filter(row => Object.values(requiredFields)?.every(fn => fn(row)))
+          .map(({ physicalProperty, ...row }, index) => ({
+            ...row,
             seqNo: index + 1,
             siteId: obj.siteId,
             applyVat: obj.isVattable
-          }
-        })
+          }))
+      }
 
-      const itemsGridData = {
-        header: copy,
-        items: updatedRows
+      if (!obj.rateCalcMethod) delete payload.header.rateCalcMethod
+
+      if (obj.serializedAddress) {
+        const addressRes = await postRequest({
+          extension: SaleRepository.Address.set,
+          record: JSON.stringify({ clientId: obj.clientId, address })
+        })
+        payload.header.shipToAddressId = addressRes.recordId
       }
 
       const soRes = await postRequest({
         extension: SaleRepository.SalesOrder.set2,
-        record: JSON.stringify(itemsGridData)
+        record: JSON.stringify(payload)
       })
 
-      const actionMessage = editMode ? platformLabels.Edited : platformLabels.Added
-      toast.success(actionMessage)
+      toast.success(editMode ? platformLabels.Edited : platformLabels.Added)
       await refetchForm(soRes.recordId)
 
       invalidate()
@@ -315,8 +309,8 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
     }
   }
 
-  async function getOnHand (rowValues) {
-    if (!rowValues?.itemId && !rowValues.siteId) return 0
+  async function getOnHand(rowValues) {
+    if (!rowValues?.itemId || !rowValues.siteId) return 0
 
     const res = await getRequest({
       extension: InventoryRepository.Availability.get,
@@ -888,6 +882,7 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
     formik.resetForm({
       values: {
         ...header,
+        time: header?.time ? dayjs(header.time, 'HH:mm') : null,
         currentDiscount:
           header?.tdType == 1 || header?.tdType == null
             ? header?.tdAmount
@@ -1367,7 +1362,7 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
         const plant = defaultValues.userDefaultsList.plantId
         const salesPerson = defaultValues.userDefaultsList.spId
         const validSpId = await validateSalesPerson(parseInt(salesPerson))
-        formik.setFieldValue('siteId', parseInt(siteId))
+        formik.setFieldValue('siteId', siteId)
         formik.setFieldValue('spId', validSpId)
         formik.setFieldValue('plantId', parseInt(plant))
       }
@@ -1428,7 +1423,7 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
                     error={formik.touched.dtId && Boolean(formik.errors.dtId)}
                   />
                 </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={5}>
                   <ResourceComboBox
                     endpointId={SaleRepository.SalesOrder.pack}
                     reducer={response => response?.record?.salesPeople}
@@ -1451,7 +1446,7 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
                     error={formik.touched.spId && Boolean(formik.errors.spId)}
                   />
                 </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={3}>
                   <ResourceComboBox
                     endpointId={SaleRepository.SalesOrder.pack}
                     reducer={response => response?.record?.currencies}
@@ -1486,7 +1481,7 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
                     error={formik.touched.reference && Boolean(formik.errors.reference)}
                   />
                 </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={3}>
                   <CustomDatePicker
                     name='date'
                     required
@@ -1500,7 +1495,20 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
                     error={formik.touched.date && Boolean(formik.errors.date)}
                   />
                 </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={2}>
+                  <CustomTimePicker
+                    label={labels.time}
+                    name='time'
+                    value={formik.values.time}
+                    onChange={formik.setFieldValue}
+                    onClear={() => formik.setFieldValue('time', null)}
+                    use24Hour
+                    readOnly={isClosed}
+                    maxAccess={maxAccess}
+                    error={formik.touched.time && Boolean(formik.errors.time)}
+                  />
+                </Grid>
+                <Grid item xs={3}>
                   <ResourceComboBox
                     endpointId={SaleRepository.SalesOrder.pack}
                     reducer={response => response?.record?.plants}
