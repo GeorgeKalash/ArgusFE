@@ -162,6 +162,7 @@ export default function ReturnOnInvoiceForm({ labels, access, recordId, currency
         metalId: 0,
         metalPurity: 0,
         taxId: 0,
+        taxDetails: null,
         totalWeight: 0,
         balanceQty: 0,
         pieces: 0,
@@ -189,7 +190,8 @@ export default function ReturnOnInvoiceForm({ labels, access, recordId, currency
         isEditMode: false,
         serials: []
       }
-    ]
+    ],
+    taxes: []
   }
 
   const { formik } = useForm({
@@ -234,7 +236,7 @@ export default function ReturnOnInvoiceForm({ labels, access, recordId, currency
       if (copy.rateCalcMethod == 1) copy.baseAmount = Number(copy.amount) * copy.exRate
       else if (copy.rateCalcMethod == 2) copy.baseAmount = Number(copy.amount) / copy.exRate
 
-      const updatedRows = values.items.map((itemDetails, index) => {
+      const updatedRows = values.items.map(({ taxDetails, ...itemDetails }, index) => {
         const itemSeqNo = index + 1
         ;(itemDetails.serials || []).forEach(serialDetails => {
           updatedSerials.push({
@@ -257,7 +259,22 @@ export default function ReturnOnInvoiceForm({ labels, access, recordId, currency
         header: copy,
         items: updatedRows,
         serials: updatedSerials || [],
-        lots: []
+        lots: [],
+        taxes: values?.items.reduce((acc, item) => {
+          if (item.taxDetails?.length) {
+            item.taxDetails.forEach(td => {
+              const { seqNo, ...rest } = td
+
+              acc.push({
+                seqNo: item.id,
+                taxSeqNo: seqNo,
+                ...rest
+              })
+            })
+          }
+
+          return acc
+        }, [])
       }
 
       const retRes = await postRequest({
@@ -283,29 +300,25 @@ export default function ReturnOnInvoiceForm({ labels, access, recordId, currency
 
   function buildCalculatedTaxDetails(row, taxDetailsList = []) {
     return (taxDetailsList || []).map(td => {
-      const singleTaxDetail = {
-        ...td,
-        taxScheduleAmount: td.amount || 0
-      }
-
       const calculatedAmount = calcVatAmountPerTaxDetail(
         {
           priceType: row?.priceType,
-          basePrice: row?.basePrice,
-          qty: row?.qty,
-          weight: row?.weight,
-          extendedPrice: row?.extendedPrice,
-          baseLaborPrice: row?.baseLaborPrice,
-          vatAmount: row?.vatAmount,
-          tdPct: formik?.values?.header?.tdPct,
-          taxDetails: singleTaxDetail
+          basePrice: row?.basePrice || 0,
+          unitPrice: row?.unitPrice || 0,
+          qty: row?.qty || 0,
+          weight: row?.weight || 0,
+          extendedPrice: row?.extendedPrice || 0,
+          baseLaborPrice: row?.baseLaborPrice || 0,
+          vatAmount: row?.vatAmount || 0,
+          tdPct: formik?.values?.header?.tdPct || 0,
+          taxDetails: td
         },
-        singleTaxDetail
+        td
       )
 
       return {
         ...td,
-        invoiceId: formik.values?.header?.recordId || 0,
+        returnId: formik.values?.header?.recordId || 0,
         taxSeqNo: td.seqNo,
         taxScheduleAmount: td.amount || 0,
         amount: calculatedAmount || 0
@@ -1065,6 +1078,7 @@ export default function ReturnOnInvoiceForm({ labels, access, recordId, currency
   async function fillForm(pack, dtInfo, clientDiscount, serialsList) {
     if (!pack) return
     const billAdd = await getAddress(pack?.header?.billAddressId)
+    const savedTaxes = pack?.taxes || []
 
     const serials = (serialsList || []).map((item, index) => {
       return { ...item, id: index + 1 }
@@ -1077,12 +1091,8 @@ export default function ReturnOnInvoiceForm({ labels, access, recordId, currency
       pack?.items.length != 0
         ? await Promise.all(
             pack.items?.map(async (item, index) => {
-              let calculatedTaxDetails = []
+              const taxDetails = savedTaxes.filter(tax => tax.seqNo === item.seqNo) || []
 
-              if (item?.taxId) {
-                const rawTaxDetails = pack.taxDetails.filter(tax => tax.taxId === item?.taxId)
-                calculatedTaxDetails = buildCalculatedTaxDetails(item, rawTaxDetails)
-              }
               return {
                 ...item,
                 id: index + 1,
@@ -1093,7 +1103,7 @@ export default function ReturnOnInvoiceForm({ labels, access, recordId, currency
                 extendedPrice: roundTo(item.extendedPrice),
                 baseQty: roundTo(item?.qty * (item?.muQty || 0)),
                 returnNowQty: roundTo(item.qty),
-                taxDetails: calculatedTaxDetails,
+                taxDetails,
                 invoiceDate: item.invoiceDate ? formatDateFromApi(item.invoiceDate) : null,
                 serials: serials?.filter(s => s.seqNo == item.seqNo),
                 totalWeight: roundTo(item.weight || 0 * item.qty || 0),
@@ -1122,7 +1132,8 @@ export default function ReturnOnInvoiceForm({ labels, access, recordId, currency
           maxDiscount: clientDiscount.tdPct || 0,
           KGmetalPrice: pack?.header?.metalPrice * 1000 || null
         },
-        items: modifiedList
+        items: modifiedList,
+        taxes: savedTaxes
       }
     })
   }
@@ -1246,22 +1257,28 @@ export default function ReturnOnInvoiceForm({ labels, access, recordId, currency
       dirtyField: dirtyField
     })
 
-
-    const vatCalcRow = getVatCalc({
-      priceType: itemPriceRow?.priceType,
-      basePrice: itemPriceRow?.basePrice,
-      qty: itemPriceRow?.qty,
-      weight: itemPriceRow?.weight,
-      extendedPrice: itemPriceRow?.extendedPrice,
-      baseLaborPrice: itemPriceRow?.baseLaborPrice,
-      vatAmount: itemPriceRow?.vatAmount,
-      tdPct: formik?.values?.header?.tdPct,
-      taxDetails: formik.values.header.isVattable && newRow.taxDetails
+    const taxDetails =
+      formik.values.header.isVattable && newRow.taxDetails
         ? newRow.taxDetails.map(td => ({
             ...td,
             amount: td.taxScheduleAmount
           }))
         : null
+
+    const calculatedRow = {
+      priceType: itemPriceRow?.priceType,
+      basePrice: itemPriceRow?.basePrice || 0,
+      unitPrice: itemPriceRow?.unitPrice || 0,
+      qty: itemPriceRow?.qty || 0,
+      weight: itemPriceRow?.weight || 0,
+      extendedPrice: itemPriceRow?.extendedPrice || 0,
+      baseLaborPrice: itemPriceRow?.baseLaborPrice || 0
+    }
+
+    const vatCalcRow = getVatCalc({
+      ...calculatedRow,
+      tdPct: formik?.values?.header?.tdPct,
+      taxDetails
     })
 
     let commonData = {
@@ -1279,6 +1296,7 @@ export default function ReturnOnInvoiceForm({ labels, access, recordId, currency
       mdType: itemPriceRow?.mdType,
       mdAmount: roundTo(itemPriceRow?.mdAmount),
       vatAmount: roundTo(vatCalcRow?.vatAmount),
+      taxDetails: buildCalculatedTaxDetails({ ...calculatedRow, vatAmount: vatCalcRow?.vatAmount || 0 }, taxDetails)
     }
     let data = iconClicked ? { changes: commonData } : commonData
     update({
