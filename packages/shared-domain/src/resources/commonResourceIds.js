@@ -64,4 +64,6 @@ export const commonResourceIds = [
   ResourceIds.PVECostCenters,
   ResourceIds.POECostCenters,
   ResourceIds.ProductionVariety,
+  ResourceIds.MultiCurrencyPV,
+  ResourceIds.MultiCurrencyRV,
 ]
