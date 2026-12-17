@@ -939,7 +939,7 @@ export default function PurchaseTransactionForm({ recordId, functionId, window }
           props: {
             taxId: row?.taxId,
             obj: row,
-            taxes: formik?.values?.taxCodes.filter(tax => tax.seqNo === row.seqNo) || []
+            taxes: editMode ? row?.taxDetails : []
           }
         })
       }
@@ -1387,6 +1387,34 @@ export default function PurchaseTransactionForm({ recordId, functionId, window }
     return itemPriceRow?.totalWeightPerG ? roundTo(itemPriceRow.totalWeightPerG) : 0
   }
 
+  function buildCalculatedTaxDetails(row, taxDetailsList = []) {
+    return (taxDetailsList || []).map(td => {
+      const calculatedAmount = calcVatAmountPerTaxDetail(
+        {
+          priceType: row?.priceType,
+          basePrice: row?.basePrice || 0,
+          unitPrice: row?.unitPrice || 0,
+          qty: row?.qty || 0,
+          weight: row?.weight || 0,
+          extendedPrice: row?.extendedPrice || 0,
+          baseLaborPrice: row?.baseLaborPrice || 0,
+          vatAmount: row?.vatAmount || 0,
+          tdPct: formik.values?.header?.tdPct || 0,
+          taxDetails: td
+        },
+        td
+      )
+
+      return {
+        ...td,
+        invoiceId: formik.values?.header?.recordId || 0,
+        taxSeqNo: td.seqNo,
+        taxScheduleAmount: td.amount || 0,
+        amount: calculatedAmount || 0
+      }
+    })
+  }
+
   async function fillItemObject(update, addRow, newRow, itemPhysProp, itemInfo, vendorPrice) {
     const weight = itemPhysProp?.weight || 0
     const metalPurity = itemPhysProp?.metalPurity ?? 0
@@ -1477,47 +1505,7 @@ export default function PurchaseTransactionForm({ recordId, functionId, window }
       const taxDetailsResponse = await getTaxDetails(effectiveTaxId)
       rowTax = effectiveTaxId
       rowTaxName = effectiveTaxName
-      rowTaxDetails = taxDetailsResponse.map(item => {
-      const calculatedAmount = calcVatAmountPerTaxDetail(
-        {
-          priceType: data?.priceType,
-          basePrice: data?.basePrice,
-          unitPrice: data?.unitPrice,
-          qty: data?.qty,
-          weight: data?.weight,
-          extendedPrice: data?.extendedPrice,
-          baseLaborPrice: data?.baseLaborPrice,
-          vatAmount: data?.vatAmount || 0,
-          tdPct: formik?.values?.header?.tdPct || 0,
-          taxDetails:
-            formik.values.header.isVattable === true
-              ? {
-                  ...item,
-                  taxScheduleAmount: item.amount || 0
-                }
-              : null
-        },
-        {
-          ...item,
-          taxScheduleAmount: item.amount || 0
-        }
-      )
-      
-      return {
-        taxId: effectiveTaxId,
-        taxName: effectiveTaxName,
-        taxCodeId: item.taxCodeId,
-        taxCodeName: item.taxCodeName,
-        taxBaseName: item.taxBaseName,
-        taxCodeRef: item.taxCodeRef,
-        taxBase: item.taxBase,
-        taxScheduleAmount: item.amount ?? 0,
-        invoiceId: formik.values.recordId || 0,
-        taxSeqNo: item.seqNo,
-        taxId: formik.values.header.taxId,
-        amount: calculatedAmount
-      }
-      })
+      rowTaxDetails = buildCalculatedTaxDetails(data, taxDetailsResponse)
     }
 
     data = {
@@ -1612,22 +1600,28 @@ export default function PurchaseTransactionForm({ recordId, functionId, window }
 
     const qtyInBase = itemPriceRow?.qty * newRow?.muQty ?? itemPriceRow?.qty
 
-    const vatCalcRow = getVatCalc({
+    const taxDetails = formik.values.header.isVattable === true && newRow.taxDetails
+      ? newRow.taxDetails.map(td => ({
+          ...td,
+          amount: td.taxScheduleAmount
+        }))
+      : null
+    
+    const calculatedRow = {
       priceType: itemPriceRow?.priceType,
-      basePrice: itemPriceRow?.basePrice,
-      unitPrice: itemPriceRow?.unitPrice,
-      qty: itemPriceRow?.qty,
-      weight: itemPriceRow?.weight,
-      extendedPrice: itemPriceRow?.extendedPrice,
-      baseLaborPrice: itemPriceRow?.baseLaborPrice,
+      basePrice: itemPriceRow?.basePrice || 0,
+      unitPrice: itemPriceRow?.unitPrice || 0,
+      qty: itemPriceRow?.qty || 0,
+      weight: itemPriceRow?.weight || 0,
+      extendedPrice: itemPriceRow?.extendedPrice || 0,
+      baseLaborPrice: itemPriceRow?.baseLaborPrice || 0
+    }
+
+    const vatCalcRow = getVatCalc({
+      ...calculatedRow,
       vatAmount: itemPriceRow?.vatAmount || 0,
-      tdPct: formik?.values?.header?.tdPct,
-      taxDetails: formik.values.header.isVattable === true && newRow.taxDetails
-        ? newRow.taxDetails.map(td => ({
-            ...td,
-            amount: td.taxScheduleAmount
-          }))
-        : null
+      tdPct: formik?.values?.header?.tdPct || 0,
+      taxDetails
     })
 
     let commonData = {
@@ -1645,7 +1639,8 @@ export default function PurchaseTransactionForm({ recordId, functionId, window }
       mdType: itemPriceRow?.mdType,
       totalWeightPerG: itemPriceRow?.totalWeightPerG ? itemPriceRow?.totalWeightPerG : 0,
       mdAmount: itemPriceRow?.mdAmount ? itemPriceRow.mdAmount : 0,
-      vatAmount: vatCalcRow?.vatAmount ? vatCalcRow.vatAmount : 0
+      vatAmount: vatCalcRow?.vatAmount ? vatCalcRow.vatAmount : 0,
+      taxDetails: buildCalculatedTaxDetails({ ...calculatedRow, vatAmount: vatCalcRow?.vatAmount || 0 }, taxDetails)
     }
 
     return iconClicked ? { changes: commonData } : commonData
