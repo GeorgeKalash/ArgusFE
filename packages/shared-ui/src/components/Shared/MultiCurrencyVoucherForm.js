@@ -62,7 +62,6 @@ export default function MultiCurrencyVoucherForm({ recordId, functionId, window 
 
   const plantId = parseInt(userDefaults?.list?.find(obj => obj.key === 'plantId')?.value) || null
   const rateTypeId = parseInt(systemDefaults?.list?.find(obj => obj.key === 'mc_defaultRTFI')?.value) || null
-  const baseCurrencyId = parseInt(systemDefaults?.list?.find(obj => obj.key === 'baseCurrencyId')?.value) || null
 
 
   useSetWindow({ title: titleKey, window })
@@ -675,20 +674,6 @@ export default function MultiCurrencyVoucherForm({ recordId, functionId, window 
                     decimalScale={headerDecimals}
                     readOnly
                     maxAccess={maxAccess}
-                  />
-                </Grid>
-                <Grid item xs={6}>
-                  <CustomNumberField
-                    name='header.exRate'
-                    label={labels.exRate}
-                    value={formik.values.header.exRate}
-                    decimalScale={9}
-                    maxLength={18}
-                    allowNegative={false}
-                    readOnly={isPosted || !!formik.values.header.currencyId && formik.values.header.currencyId === baseCurrencyId}
-                    maxAccess={maxAccess}
-                    onChange={e => formik.setFieldValue('header.exRate', e.target.value || 0)}
-                    onClear={() => formik.setFieldValue('header.exRate', 0)}
                   />
                 </Grid>
               </Grid>
