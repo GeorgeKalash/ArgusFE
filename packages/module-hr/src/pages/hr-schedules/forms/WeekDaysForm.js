@@ -29,6 +29,20 @@ export default function WeekDaysForm ({ labels, maxAccess, scheduleId, dayId, in
   }
   const { schema, requiredFields } = createConditionalSchema(conditions, true, maxAccess, 'items')
 
+  const isMidnight = value => !!value && formatTimeToApi(value) === '00:00'
+
+  const timeTest = otherKey =>
+    function (value) {
+      const { isWorkingDay, dayTypeId } = this.parent
+      if (!dayTypeId) return false
+
+      if (!isWorkingDay) return true
+
+      if (!value) return false
+
+      return !(isMidnight(value) && isMidnight(this.parent[otherKey]))
+    }
+
   const { formik } = useForm({
     maxAccess,
     conditionSchema: ['items'],
@@ -53,18 +67,8 @@ export default function WeekDaysForm ({ labels, maxAccess, scheduleId, dayId, in
     validationSchema: yup.object({
       header: yup.object({
         dayTypeId: yup.number().required(),
-        firstIn: yup.string().nullable().test(function (value) {
-          const { isWorkingDay, dayTypeId } = this.parent
-          if (!dayTypeId) return false
-
-          return isWorkingDay ? !!value && formatTimeToApi(value) !== '00:00' : true
-        }),
-        lastOut: yup.string().nullable().test(function (value) {
-          const { isWorkingDay, dayTypeId } = this.parent
-          if (!dayTypeId) return false
-
-          return isWorkingDay ? !!value && formatTimeToApi(value) !== '00:00' : true
-        })
+        firstIn: yup.string().nullable().test(timeTest('lastOut')),
+        lastOut: yup.string().nullable().test(timeTest('firstIn'))
       }),
       items: yup.array().of(schema)
     }),
@@ -243,4 +247,3 @@ export default function WeekDaysForm ({ labels, maxAccess, scheduleId, dayId, in
     </FormShell>
   )
 }
-
