@@ -247,4 +247,3 @@ export default function WeekDaysForm ({ labels, maxAccess, scheduleId, dayId, in
     </FormShell>
   )
 }
-
