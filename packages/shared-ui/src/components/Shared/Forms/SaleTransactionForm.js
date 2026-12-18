@@ -199,6 +199,7 @@ export default function SaleTransactionForm({
         billAddressId: null,
         billAddress: '',
         maxDiscount: '',
+        vatNumber: '',
         currentDiscount: 0,
         exRate: 1,
         rateCalcMethod: 1,
@@ -1430,6 +1431,7 @@ export default function SaleTransactionForm({
       formik.setFieldValue('header.clientId', null)
       formik.setFieldValue('header.clientName', null)
       formik.setFieldValue('header.clientRef', null)
+      formik.setFieldValue('header.vatNumber', '')
 
       return
     }
@@ -1465,7 +1467,8 @@ export default function SaleTransactionForm({
         creditLimit: accountLimit?.limit ?? 0,
         accountId: clientObject?.accountId,
         balance: res?.accountBalance?.balance,
-        contactId: null
+        contactId: null,
+        vatNumber: clientObject?.vatNumber || ''
       }
     })
 
@@ -2380,6 +2383,19 @@ export default function SaleTransactionForm({
                   formik.setFieldValue('header.contactId', newValue?.recordId || null)
                 }}
                 error={formik?.touched?.header?.contactId && Boolean(formik?.errors?.header?.contactId)}
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <CustomTextField
+                name='header.vatNumber'
+                label={labels.vatNo}
+                maxLength={30}
+                value={formik.values.header.vatNumber}
+                readOnly={isPosted}
+                maxAccess={maxAccess}
+                onChange={formik.handleChange}
+                onClear={() => formik.setFieldValue('header.vatNumber', '')}
+                error={formik?.touched?.header?.vatNumber && Boolean(formik?.errors?.header?.vatNumber)}
               />
             </Grid>
             <Grid item xs={3}>
