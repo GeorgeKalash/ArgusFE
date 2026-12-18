@@ -33,6 +33,7 @@ import LineNotes from '@argus/shared-ui/src/components/Shared/LineNote'
 import ItemDetailsTable from './ItemDetailsTable'
 import ItemSize from '@argus/shared-ui/src/components/Shared/ItemSize'
 import ImportForm from '@argus/shared-ui/src/components/Shared/ImportForm'
+import ImageViewer from '@argus/shared-ui/src/components/Shared/ImageViewer'
 
 export default function ProductionSummaryForm({ recordId, labels, access, window }) {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -66,7 +67,6 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       date: new Date(),
       fiscalYear: null,
       periodId: null,
-      periodName: null,
       notes: '',
       status: 1,
       wip: 1
@@ -98,7 +98,8 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       header: yup.object({
         date: yup.date().required(),
         fiscalYear: yup.number().required(),
-        periodName: yup.string().required()
+        periodId: yup.number().required(),
+        type: yup.number().required()
       }),
       items: yup.array().of(schema)
     }),
@@ -138,7 +139,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
 
 
   useEffect(() => {
-    if (recordId) return
+    if (editMode) return
 
     const date = formik.values.header.date
 
@@ -165,12 +166,10 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
 
         formik.setFieldValue('header.fiscalYear', period?.fiscalYear ?? year)
         formik.setFieldValue('header.periodId', period?.periodId ?? null)
-        formik.setFieldValue('header.periodName', period?.periodName ?? null)
       } catch (e) {
         if (cancelled) return
         formik.setFieldValue('header.fiscalYear', year)
         formik.setFieldValue('header.periodId', null)
-        formik.setFieldValue('header.periodName', null)
       }
     }, 800)
 
@@ -251,7 +250,13 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
         extension: ManufacturingRepository.ProductionSummary.set2,
         record: JSON.stringify({
           header: { ...formik.values?.header, date: formatDateToApi(formik?.values?.header?.date) },
-          items: res?.list
+          items: (res?.list || []).map(item => {
+            return {
+              ...item,
+              requestQty: item?.qty || 0,
+              requestPcs: item?.pcs || 0
+            }
+          })
         })
       })
 
@@ -292,7 +297,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       const match = importedBySku.get(normalize(item.sku))
       if (!match) return item
 
-      return { ...item, qty: match.qty, pcs: match.pcs }
+      return { ...item, qty: match.qty, pcs: match.pcs, priority: match.priority }
     })
 
     formik.setFieldValue('items', items)
@@ -350,6 +355,33 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
 
   const columns = [
     {
+      component: 'button',
+      name: 'image',
+      flex: 1,
+      label: labels.image,
+      props: {
+        imgSrc:'/images/buttonsIcons/attachment.png', 
+        color: '#3a3a3a',
+        onCondition: row => ({
+          disabled: !row?.itemId 
+        })
+      },
+      onClick: async (e, row) => {
+        const result = await getRequest({
+          extension: SystemRepository.Attachment.get,
+          parameters: `_resourceId=${ResourceIds.Item}&_seqNo=${0}&_recordId=${row?.itemId}`
+        })
+        
+        stack({
+          Component: ImageViewer,
+          props: {
+            imageUrl: result?.record?.url || '/images/emptyPhoto.jpg',
+            title: row?.sku
+          }
+        })
+      }
+    },
+    {
       component: 'resourcelookup',
       label: labels.sku,
       name: 'sku',
@@ -370,6 +402,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
           }
       },
       props: {
+        readOnly: true,
         endpointId: InventoryRepository.Item.snapshot,
         valueField: 'sku',
         displayField: 'sku',
@@ -435,6 +468,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       label: labels.client,
       name: 'clientId',
       props: {
+        readOnly: true,
         endpointId: SaleRepository.Client.snapshot,
         valueField: 'reference',
         displayField: 'name',
@@ -460,7 +494,18 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
         readOnly: true
       }
     },
-        {
+    {
+      component: 'numberfield',
+      label: labels.priority,
+      name: 'priority',
+      flex: 1,
+      props: {
+        readOnly: isPosted,
+        decimalScale: 0,
+        maxLength: 9,
+      }
+    },
+    {
       component: 'numberfield',
       label: labels.shortTerm,
       name: 'sts_qty',
@@ -480,14 +525,33 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
     },
     {
       component: 'numberfield',
+      label: labels.requestQty,
+      name: 'requestQty',
+      flex: 1,
+      props: {
+        readOnly: true
+      }
+    },
+    {
+      component: 'numberfield',
       label: labels.qty,
       name: 'qty',
       flex: 1,
       defaultValue: 0,
       props: {
+        readOnly: true,
         decimalScale: 2,
         maxLength: 10,
         allowNegative: false
+      }
+    },
+    {
+      component: 'numberfield',
+      label: labels.requestPcs,
+      name: 'requestPcs',
+      flex: 1,
+      props: {
+        readOnly: true
       }
     },
     {
@@ -496,6 +560,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
       name: 'pcs',
       flex: 1,
       props: {
+        readOnly: isPosted,
         decimalScale: 0,
         maxLength: 9,
         allowNegative: false
@@ -648,39 +713,47 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
                     name='header.date'
                     label={labels.date}
                     value={formik?.values?.header?.date}
-                    readOnly={isPosted}
+                    readOnly={editMode}
                     required
                     onChange={formik.setFieldValue}
                     onClear={() => {
                       formik.setFieldValue('header.date', null)
                       formik.setFieldValue('header.fiscalYear', null)
                       formik.setFieldValue('header.periodId', null)
-                      formik.setFieldValue('header.periodName', null)
                     }}
                     error={formik?.touched?.header?.date && Boolean(formik?.errors?.header?.date)}
                     maxAccess={maxAccess}
                   />
                 </Grid>
                 <Grid item xs={12}>
-                  <CustomTextField
+                  <ResourceComboBox
+                    endpointId={SystemRepository.FiscalYears.qry}
                     name='header.fiscalYear'
                     label={labels.fiscalYear}
-                    value={formik?.values?.header?.fiscalYear}
-                    readOnly
+                    valueField='fiscalYear'
+                    displayField='fiscalYear'
+                    values={formik.values.header}
                     required
+                    readOnly={editMode}
                     maxAccess={maxAccess}
-                    error={formik?.touched?.header?.fiscalYear && Boolean(formik?.errors?.header?.fiscalYear)}
+                    onChange={(_, newValue) => formik.setFieldValue('header.fiscalYear', newValue?.fiscalYear)}
+                    error={formik.touched.header?.fiscalYear && Boolean(formik.errors.header?.fiscalYear)}
                   />
                 </Grid>
                 <Grid item xs={12}>
-                  <CustomTextField
-                    name='header.periodName'
+                  <ResourceComboBox
+                    endpointId={formik.values?.header?.fiscalYear && SystemRepository.Period.qry}
+                    parameters={formik.values?.header?.fiscalYear && `_fiscalYear=${formik.values?.header?.fiscalYear}`}
+                    name='header.periodId'
                     label={labels.period}
-                    value={formik?.values?.header?.periodName}
-                    readOnly
+                    valueField='periodId'
+                    displayField='periodName'
+                    values={formik.values.header}
                     required
+                    readOnly={editMode}
                     maxAccess={maxAccess}
-                    error={formik?.touched?.header?.periodName && Boolean(formik?.errors?.header?.periodName)}
+                    onChange={(_, newValue) => formik.setFieldValue('header.periodId', newValue?.periodId || null)}
+                    error={formik?.touched?.header?.periodId && Boolean(formik?.errors?.header?.periodId)}
                   />
                 </Grid>
               </Grid>
@@ -700,6 +773,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
                       formik.setFieldValue('header.typeName', '')
                       formik.setFieldValue('header.type', null)
                     }}
+                    required
                     onChange={(_, newValue) => {
                       const type = newValue?.key ? parseFloat(newValue?.key) : null
                       const hasFilledItems = formik.values.items?.some(item => item.itemId)
@@ -715,6 +789,26 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
                     }}
                     error={formik.touched?.header?.type && Boolean(formik.errors?.header?.type)}
                     maxAccess={maxAccess}
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <ResourceComboBox
+                    endpointId={SystemRepository.Plant.qry}
+                    name='header.plantId'
+                    label={labels.plant}
+                    valueField='recordId'
+                    displayField={['reference', 'name']}
+                    columnsInDropDown={[
+                      { key: 'reference', value: 'Reference' },
+                      { key: 'name', value: 'Name' }
+                    ]}
+                    values={formik?.values?.header}
+                    readOnly={isPosted}
+                    maxAccess={maxAccess}
+                    onChange={(_, newValue) => {
+                      formik.setFieldValue('header.plantId', newValue?.recordId || null)
+                    }}
+                    error={formik?.touched?.header?.plantId && Boolean(formik?.errors?.header?.plantId)}
                   />
                 </Grid>
                 <Grid item xs={12}>
@@ -743,7 +837,8 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
             maxAccess={maxAccess}
             name='items'
             allowDelete={false}
-            disabled={true}
+            allowAddNewLine={false}
+            disabled={isGridEmpty}
             highlightRow={{
               condition: row => formik.values?.header?.type == 3 && !!row?.note?.trim(),
               color: () => '#f9f763'

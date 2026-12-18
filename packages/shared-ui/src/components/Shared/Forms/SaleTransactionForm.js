@@ -751,7 +751,7 @@ export default function SaleTransactionForm({
       flex: 3,
       props: {
         endpointId: InventoryRepository.Category.qry,
-        parameters: `_pagesize=100&_startAt=0&_name=`,
+        parameters: ``,
         displayField: 'name',
         valueField: 'recordId',
         mapping: [
@@ -1463,6 +1463,7 @@ export default function SaleTransactionForm({
   async function fillClientData(clientObject) {
     const clientId = clientObject?.recordId
     if (!clientId) {
+      formik.setFieldValue('header.contactId', null)
       formik.setFieldValue('header.clientId', null)
       formik.setFieldValue('header.clientName', null)
       formik.setFieldValue('header.clientRef', null)
@@ -1500,7 +1501,8 @@ export default function SaleTransactionForm({
         billAddress: res?.address,
         creditLimit: accountLimit?.limit ?? 0,
         accountId: clientObject?.accountId,
-        balance: res?.accountBalance?.balance
+        balance: res?.accountBalance?.balance,
+        contactId: null
       }
     })
 
@@ -1629,14 +1631,18 @@ export default function SaleTransactionForm({
         }))
       : null
 
-    const vatCalcRow = getVatCalc({
+    const calculatedRow = {
       priceType: itemPriceRow?.priceType,
-      basePrice: itemPriceRow?.basePrice,
-      unitPrice: itemPriceRow?.unitPrice,
-      qty: itemPriceRow?.qty,
-      weight: itemPriceRow?.weight,
-      extendedPrice: itemPriceRow?.extendedPrice,
-      baseLaborPrice: itemPriceRow?.baseLaborPrice,
+      basePrice: itemPriceRow?.basePrice || 0,
+      unitPrice: itemPriceRow?.unitPrice || 0,
+      qty: itemPriceRow?.qty || 0,
+      weight: itemPriceRow?.weight || 0,
+      extendedPrice: itemPriceRow?.extendedPrice || 0,
+      baseLaborPrice: itemPriceRow?.baseLaborPrice || 0
+    }
+
+    const vatCalcRow = getVatCalc({
+      ...calculatedRow,
       vatAmount: itemPriceRow?.vatAmount || 0,
       tdPct: formik?.values?.header?.tdPct || 0,
       taxDetails
@@ -1658,8 +1664,8 @@ export default function SaleTransactionForm({
       totalWeightPerG: itemPriceRow?.totalWeightPerG ? roundTo(itemPriceRow.totalWeightPerG) : 0,
       mdAmount: itemPriceRow?.mdAmount ? itemPriceRow.mdAmount : 0,
       vatAmount: vatCalcRow?.vatAmount ? vatCalcRow.vatAmount : 0,
-      priceWithVAT: calculatePrice(newRow, newRow?.taxDetails?.[0], DIRTYFIELD_BASE_PRICE),
-      taxDetails: buildCalculatedTaxDetails(newRow, taxDetails)
+      priceWithVAT: calculatePrice(newRow, taxDetails?.[0], DIRTYFIELD_BASE_PRICE),
+      taxDetails: buildCalculatedTaxDetails({ ...calculatedRow, vatAmount: vatCalcRow?.vatAmount || 0 }, taxDetails)
     }
 
     return iconClicked ? { changes: commonData } : commonData

@@ -48,7 +48,8 @@ const SystemDefaults = () => {
         obj.key === 'buildingNumber' ||
         obj.key === 'streetName' ||
         obj.key === 'citySubdivisionName' ||
-        obj.key === 'addressPhoneMask'
+        obj.key === 'addressPhoneMask' ||
+        obj.key === 'dxServerUrl'
       )
     })
 
@@ -63,7 +64,8 @@ const SystemDefaults = () => {
         obj.key === 'buildingNumber' ||
         obj.key === 'streetName' ||
         obj.key === 'citySubdivisionName' ||
-        obj.key === 'addressPhoneMask'
+        obj.key === 'addressPhoneMask' ||
+        obj.key === 'dxServerUrl'
 
       if (isStringLike) {
         myObject[obj.key] = obj.value || ''
@@ -96,7 +98,8 @@ const SystemDefaults = () => {
       buildingNumber: '',
       streetName: '',
       citySubdivisionName: '',
-      addressPhoneMask: ''
+      addressPhoneMask: '',
+      dxServerUrl: ''
     },
     validationSchema: yup.object({
       baseCurrencyId: yup.string().required(' '),
@@ -345,6 +348,17 @@ const SystemDefaults = () => {
                     onChange={formik.handleChange}
                     onClear={() => formik.setFieldValue('addressPhoneMask', '')}
                     error={formik.touched.addressPhoneMask && Boolean(formik.errors.addressPhoneMask)}
+                    maxAccess={access}
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <CustomTextField
+                    name='dxServerUrl'
+                    label={_labels.dxServerUrl}
+                    value={formik.values.dxServerUrl}
+                    onChange={formik.handleChange}
+                    onClear={() => formik.setFieldValue('dxServerUrl', '')}
+                    error={formik.touched.dxServerUrl && Boolean(formik.errors.dxServerUrl)}
                     maxAccess={access}
                   />
                 </Grid>

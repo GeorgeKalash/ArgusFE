@@ -44,6 +44,11 @@ const IntegrationLogicDetails = ({ labels, maxAccess, store, getData }) => {
       flex: 1
     },
     {
+      field: 'tagId',
+      headerName: labels.tagId,
+      flex: 1
+    },
+    {
       field: 'tagName',
       headerName: labels.tag,
       flex: 1

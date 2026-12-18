@@ -11,13 +11,14 @@ import { VertLayout } from '@argus/shared-ui/src/components/Layouts/VertLayout'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { useForm } from '@argus/shared-hooks/src/hooks/form'
 import { FinancialRepository } from '@argus/repositories/src/repositories/FinancialRepository'
-import { SystemFunction } from '@argus/shared-domain/src/resources/SystemFunction'
 import { CashBankRepository } from '@argus/repositories/src/repositories/CashBankRepository'
 import { SystemRepository } from '@argus/repositories/src/repositories/SystemRepository'
 import { DataSets } from '@argus/shared-domain/src/resources/DataSets'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
+import CustomCheckBox from '@argus/shared-ui/src/components/Inputs/CustomCheckBox'
+import { SystemFunction } from '@argus/shared-domain/src/resources/SystemFunction'
 
-export default function PaymentOrderDTDForm({ labels, maxAccess, recordId, window }) {
+export default function PVDocTypeDefaultsForm({ labels, maxAccess, recordId, functionId }) {
   const { getRequest, postRequest } = useContext(RequestsContext)
 
   const invalidate = useInvalidate({
@@ -28,14 +29,17 @@ export default function PaymentOrderDTDForm({ labels, maxAccess, recordId, windo
   const { formik } = useForm({
     initialValues: {
       dtId: recordId,
-      plantId: null,
+      accountId: '',
+      plantId: '',
       recordId,
-      paymentMethod: null,
-      cashAccountId: null
+      paymentMethod: '',
+      cashAccountId: null,
+      disableExpenseGrid: false
     },
     maxAccess,
+    validateOnChange: true,
     validationSchema: yup.object({
-      dtId: yup.string().required()
+      dtId: yup.string().required(' ')
     }),
     onSubmit: async obj => {
       await postRequest({
@@ -43,24 +47,27 @@ export default function PaymentOrderDTDForm({ labels, maxAccess, recordId, windo
         record: JSON.stringify(obj)
       })
 
-      toast.success(!recordId ? platformLabels.Added : platformLabels.Edited)
+      if (!recordId) {
+        formik.setFieldValue('recordId', obj.dtId)
+      }
+
+      toast.success(platformLabels.Submit)
 
       invalidate()
-      window.close()
     }
   })
   const editMode = !!formik.values.recordId
 
   useEffect(() => {
     ;(async function () {
-        if (recordId) {
-          const res = await getRequest({
-            extension: FinancialRepository.FIDocTypeDefaults.get,
-            parameters: `_dtId=${recordId}`
-          })
+      if (recordId) {
+        const res = await getRequest({
+          extension: FinancialRepository.FIDocTypeDefaults.get,
+          parameters: `_dtId=${recordId}`
+        })
 
-          formik.setValues({ ...res.record, recordId: res.record.dtId })
-        }
+        formik.setValues({ ...res.record, recordId: res.record.dtId })
+      }
     })()
   }, [])
 
@@ -72,7 +79,7 @@ export default function PaymentOrderDTDForm({ labels, maxAccess, recordId, windo
             <Grid item xs={12}>
               <ResourceComboBox
                 endpointId={SystemRepository.DocumentType.qry}
-                parameters={`_startAt=0&_pageSize=1000&_dgId=${SystemFunction.PaymentOrder}`}
+                parameters={`_startAt=0&_pageSize=1000&_dgId=${functionId}`}
                 name='dtId'
                 required
                 label={labels.doctype}
@@ -84,9 +91,8 @@ export default function PaymentOrderDTDForm({ labels, maxAccess, recordId, windo
                 displayField={['reference', 'name']}
                 values={formik.values}
                 maxAccess={maxAccess}
-                readOnly={editMode}
-                onChange={(_, newValue) => {
-                  formik.setFieldValue('dtId', newValue?.recordId || null)
+                onChange={(event, newValue) => {
+                  formik && formik.setFieldValue('dtId', newValue?.recordId || '')
                 }}
                 error={formik.touched.dtId && Boolean(formik.errors.dtId)}
               />
@@ -99,28 +105,35 @@ export default function PaymentOrderDTDForm({ labels, maxAccess, recordId, windo
                 valueField='recordId'
                 displayField={['reference', 'name']}
                 columnsInDropDown={[
-                  { key: 'reference', value: 'Ref' },
+                  { key: 'reference', value: 'plant Ref' },
                   { key: 'name', value: 'Name' }
                 ]}
                 values={formik.values}
                 maxAccess={maxAccess}
-                onChange={(_, newValue) => formik.setFieldValue('plantId', newValue?.recordId || null)}
+                onChange={(event, newValue) => {
+                  const plantId = newValue?.recordId || ''
+                  formik.setFieldValue('plantId', plantId)
+                }}
                 error={formik.touched.plantId && Boolean(formik.errors.plantId)}
               />
             </Grid>
+
             <Grid item xs={12}>
               <ResourceComboBox
                 datasetId={DataSets.PAYMENT_METHOD}
                 name='paymentMethod'
-                label={labels.paymentMethod}
+                label={labels.paymentM}
                 valueField='key'
                 displayField='value'
                 values={formik.values}
-                onChange={(_, newValue) => formik.setFieldValue('paymentMethod', newValue?.key || null)}
+                onChange={async (event, newValue) => {
+                  formik.setFieldValue('paymentMethod', newValue?.key)
+                }}
                 error={formik.touched.paymentMethod && Boolean(formik.errors.paymentMethod)}
                 maxAccess={maxAccess}
               />
             </Grid>
+
             <Grid item xs={12}>
               <ResourceComboBox
                 endpointId={CashBankRepository.CashAccount.qry}
@@ -135,10 +148,25 @@ export default function PaymentOrderDTDForm({ labels, maxAccess, recordId, windo
                 ]}
                 values={formik.values}
                 maxAccess={maxAccess}
-                onChange={(_, newValue) => formik.setFieldValue('cashAccountId', newValue?.recordId || null)}
+                onChange={(_, newValue) => {
+                  formik.setFieldValue('cashAccountId', newValue?.recordId || null)
+                }}
                 error={formik.touched.cashAccountId && Boolean(formik.errors.cashAccountId)}
               />
             </Grid>
+            {SystemFunction.PaymentVoucherExpenses == functionId && (
+              <>
+                <Grid item xs={12}>
+                  <CustomCheckBox
+                    name='disableExpenseGrid'
+                    value={formik.values?.disableExpenseGrid}
+                    onChange={event => formik.setFieldValue('disableExpenseGrid', event.target.checked)}
+                    label={labels.disableExpenseGrid}
+                    maxAccess={maxAccess}
+                  />
+                </Grid>
+              </>
+            )}
           </Grid>
         </Grow>
       </VertLayout>

@@ -604,6 +604,20 @@ export const getButtons = platformLabels => [
     main: false
   },
   {
+    key: 'GenerateRM',
+    label: platformLabels.generateRM,
+    color: '#D3D3D3',
+    image: 'generate2.png',
+    main: false
+  },
+  {
+    key: 'WorkCenterLoad',
+    label: platformLabels.workCenterLoad,
+    color: '#0a6c96',
+    image: 'generate2.png',
+    main: false
+  },
+  {
     key: 'GenerateSerialsLots',
     label: platformLabels.GenerateSerials,
     color: '#D3D3D3',
@@ -770,6 +784,27 @@ export const getButtons = platformLabels => [
     label: platformLabels.MergedComponents,
     color: '#01a437',
     image: 'file.png',
+    main: false
+  },
+  {
+    key: 'assignBatch',
+    label: platformLabels.AssignBatch,
+    color: '#4eb558',
+    image: 'apply.png',
+    main: false
+  },
+  {
+    key: 'unassignBatch',
+    label: platformLabels.UnassignBatch,
+    color: '#A02F13',
+    image: 'cancelWhite.png',
+    main: false
+  },
+  {
+    key: 'Variety',
+    label: platformLabels.Variety,
+    color: '#231f20',
+    image: 'popup-window.png',
     main: false
   }
 ]

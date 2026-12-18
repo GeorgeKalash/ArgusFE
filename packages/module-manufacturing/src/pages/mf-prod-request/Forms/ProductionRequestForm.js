@@ -34,6 +34,9 @@ import { useRecordLock } from '@argus/shared-hooks/src/hooks/useRecordLock'
 import LineNotes from '@argus/shared-ui/src/components/Shared/LineNote'
 import ItemWindow from '@argus/shared-ui/src/components/Shared/ItemWindow'
 import ItemSize from '@argus/shared-ui/src/components/Shared/ItemSize'
+import ImportForm from '@argus/shared-ui/src/components/Shared/ImportForm'
+import ImageViewer from '@argus/shared-ui/src/components/Shared/ImageViewer'
+import ConfirmationDialog from '@argus/shared-ui/src/components/ConfirmationDialog'
 
 const PROD_REQ_TYPE = {
   TopSales: 1,
@@ -115,24 +118,33 @@ export default function ProductionRequestForm({ recordId, labels, access, window
         plantId: yup.number().required(),
         fiscalYear: yup.number().required(),
         periodName: yup.string().required(),
-        type: yup.number().required(),
+        type: yup.number().required()
       }),
-      items: yup.array().of(
-        yup.object().shape({
-          sku: yup.string().required(),
-          qty: yup.number().required(),
-          pcs: yup.number().required().moreThan(0)
-        })
-      )
+      items: yup.array().when('header', {
+        is: header => Number(header?.type) === PROD_REQ_TYPE.SpecialOrder,
+        then: schema => schema,
+        otherwise: schema =>
+          schema
+            .min(1)
+            .of(
+              yup.object().shape({
+                sku: yup.string().required(),
+                qty: yup.number().required(),
+                pcs: yup.number().required().moreThan(0)
+              })
+            )
+      })
     }),
     onSubmit: async obj => {
-      const items = obj.items.map(({ sizes, note, ...item }, index) => ({
+      const isType3 = Number(obj.header.type) === PROD_REQ_TYPE.SpecialOrder
+      const sourceItems = isType3 ? obj.items.filter(item => item.sku) : obj.items
+      const items = sourceItems.map(({ sizes, note, ...item }, index) => ({
         ...item,
         requestId: recordId,
         seqNo: index + 1
       }))
 
-      const sizes = obj.items.flatMap((item, index) =>
+      const sizes = sourceItems.flatMap((item, index) =>
         (item.sizes || [])
           .filter(s => s.sizeId)
           .map((s, i) => ({
@@ -145,7 +157,7 @@ export default function ProductionRequestForm({ recordId, labels, access, window
           }))
       )
 
-      const notes = obj.items.flatMap((item, index) => {
+      const notes = sourceItems.flatMap((item, index) => {
         const text = (item.note || '').trim()
 
         if (!text) return []
@@ -196,10 +208,11 @@ export default function ProductionRequestForm({ recordId, labels, access, window
   const { type, plantId, metalId } = formik.values.header
   const isSpecialOrder = type === PROD_REQ_TYPE.SpecialOrder
 
-  const isPreviewDisabled =
+ const isPreviewDisabled =
     !canPreview ||
     disablePreview ||
-    (type === PROD_REQ_TYPE.TopSales && (!plantId || !metalId));
+    (type === PROD_REQ_TYPE.TopSales && (!plantId || !metalId)) ||
+    (type === PROD_REQ_TYPE.NewItems && !metalId);
 
   const openNote = row => {
     stack({
@@ -384,6 +397,8 @@ export default function ProductionRequestForm({ recordId, labels, access, window
       const year = selected.getFullYear()
       const isPlanned = [PROD_REQ_TYPE.TopSales, PROD_REQ_TYPE.NewItems].includes(type)
       const isSpecial = type === PROD_REQ_TYPE.SpecialOrder
+      const nextMonth = new Date(year, selected.getMonth() + 1, 1)
+      const nextYear = nextMonth.getFullYear()
 
       if (isPlanned) {
         const day = selected.getDate()
@@ -399,17 +414,16 @@ export default function ProductionRequestForm({ recordId, labels, access, window
       }
 
       try {
-        const years = [year]
+        const years = isPlanned ? [...new Set([year, nextYear])] : [year]
 
         const list = await loadPeriods(years)
         if (cancelled) return
 
         if (isPlanned) {
           setPeriodOptions(list)
-          const nextMonth = new Date(year, selected.getMonth() + 1, 1)
           const period = findPeriod(list, nextMonth)
 
-          if (!period || Number(period.fiscalYear) !== year) {
+          if (!period || period.status !== 1) {
             stackError({ message: platformLabels.NoNextPeriod })
             clearPeriod()
 
@@ -508,6 +522,7 @@ export default function ProductionRequestForm({ recordId, labels, access, window
         Component: PreviewPR2,
         props: {
           requestId: formik.values.recordId || 0,
+          metalId: formik.values.header.metalId,
           parentFormik: formik,
           onSelect: mergePreviewedItems
         },
@@ -529,7 +544,49 @@ export default function ProductionRequestForm({ recordId, labels, access, window
     await refetchForm(formik.values.recordId)
   }
 
+  function onCsvImport() {
+    stack({
+      Component: ImportForm,
+      props: {
+        resourceId: ResourceIds.ProductionRequest,
+        access: maxAccess,
+        extraFields: { requestId: formik.values.header?.recordId },
+        onSuccess: () => {
+           refetchForm(formik.values.header?.recordId)
+        }    
+      }
+    })
+  }
+
+  function clearGrid() {
+   stack({
+      Component: ConfirmationDialog,
+      props: {
+        DialogText: labels.clearMsg,
+        fullScreen: false,
+        close: true,
+        okButtonAction: () => { 
+          formik.setFieldValue('items', initialValues.items)   
+          setDisablePreview(false)
+          if (formik.values?.header?.type === PROD_REQ_TYPE.SpecialOrder) formik.handleSubmit()
+        }
+      },
+      width: 400,
+      height: 150,
+      expandable: false,
+      refresh: false,
+      draggable: false,
+      title: platformLabels.ClearConfirmation
+    })
+  }
+
   const actions = [
+    {
+      key: 'ImportCSV',
+      condition: true,
+      onClick: onCsvImport,
+      disabled: !editMode || isPosted || formik.values?.header?.type != 3 || formik.values?.items?.some(item => item?.itemId)
+    },
     {
       key: 'RecordRemarks',
       condition: true,
@@ -548,6 +605,12 @@ export default function ProductionRequestForm({ recordId, labels, access, window
       condition: !isPosted,
       onClick: onPost,
       disabled: !editMode
+    },
+    {
+      key: 'Delete',
+      condition: true,
+      onClick: clearGrid,
+      disabled: isPosted || !formik.values?.items?.some(item => item?.sku)
     }
   ]
 
@@ -597,6 +660,33 @@ export default function ProductionRequestForm({ recordId, labels, access, window
   }
 
   const columns = [
+   {
+      component: 'button',
+      name: 'image',
+      flex: 1,
+      label: labels.image,
+      props: {
+        imgSrc:'/images/buttonsIcons/attachment.png', 
+        color: '#3a3a3a',
+        onCondition: row => ({
+          disabled: !row?.itemId 
+        })
+      },
+      onClick: async (e, row) => {
+        const result = await getRequest({
+          extension: SystemRepository.Attachment.get,
+          parameters: `_resourceId=${ResourceIds.Item}&_seqNo=${0}&_recordId=${row?.itemId}`
+        })
+        
+        stack({
+          Component: ImageViewer,
+          props: {
+            imageUrl: result?.record?.url || '/images/emptyPhoto.jpg',
+            title: row?.sku
+          }
+        })
+      }
+    },
     {
       component: 'resourcelookup',
       label: labels.sku,
@@ -753,8 +843,7 @@ export default function ProductionRequestForm({ recordId, labels, access, window
       props: {
         decimalScale: 0,
         maxLength: 9,
-        allowNegative: false,
-        readOnly: canPreview
+        allowNegative: false
       },
       async onChange({ row: { update, newRow } }) {
         let  qty=0
@@ -1025,6 +1114,7 @@ export default function ProductionRequestForm({ recordId, labels, access, window
             maxAccess={maxAccess}
             enableFilters
             name='items'
+            showCounterColumn={true}
             highlightRow={{
               condition: row => !!row?.note?.trim(),
               color: () => '#f9f763'

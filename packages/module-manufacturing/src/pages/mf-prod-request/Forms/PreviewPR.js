@@ -14,6 +14,8 @@ import useResourceParams from '@argus/shared-hooks/src/hooks/useResourceParams'
 import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
 import ItemWindow from '@argus/shared-ui/src/components/Shared/ItemWindow'
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
+import ImageViewer from '@argus/shared-ui/src/components/Shared/ImageViewer'
+import { SystemRepository } from '@argus/repositories/src/repositories/SystemRepository'
 
 const PreviewPR = ({ requestId, plantId, metalId, parentFormik, onSelect, window }) => {
   const { getRequest } = useContext(RequestsContext)
@@ -118,6 +120,33 @@ const PreviewPR = ({ requestId, plantId, metalId, parentFormik, onSelect, window
       }
     },
     {
+      component: 'button',
+      name: 'image',
+      flex: 0.75,
+      label: labels.image,
+      props: {
+        imgSrc:'/images/buttonsIcons/attachment.png', 
+        color: '#3a3a3a',
+        onCondition: row => ({
+          disabled: !row?.itemId 
+        })
+      },
+      onClick: async (e, row) => {
+        const result = await getRequest({
+          extension: SystemRepository.Attachment.get,
+          parameters: `_resourceId=${ResourceIds.Item}&_seqNo=${0}&_recordId=${row?.itemId}`
+        })
+
+        stack({
+          Component: ImageViewer,
+          props: {
+            imageUrl: result?.record?.url  || '/images/emptyPhoto.jpg',
+            title: row?.sku
+          }
+        })
+      }
+    },
+    {
       component: 'textfield',
       label: labels.sku,
       name: 'sku',
@@ -216,7 +245,7 @@ const PreviewPR = ({ requestId, plantId, metalId, parentFormik, onSelect, window
     {
       component: 'numberfield',
       label: labels.st_qty,
-      name: 'st_qty',
+      name: 'sts_qty',
       flex: 1,
       props: { 
         readOnly: true
@@ -225,7 +254,7 @@ const PreviewPR = ({ requestId, plantId, metalId, parentFormik, onSelect, window
     {
       component: 'numberfield',
       label: labels.lt_qty,
-      name: 'lt_qty',
+      name: 'lts_qty',
       flex: 1,
       props: { 
         readOnly: true
@@ -237,7 +266,8 @@ const PreviewPR = ({ requestId, plantId, metalId, parentFormik, onSelect, window
       name: 'pcs',
       flex: 1,
       props: { 
-        decimalScale: 2, 
+        decimalScale: 0, 
+        maxLength: 9,
         allowNegative: false ,
       },
       async onChange({ row: { update, newRow } }) {
@@ -285,6 +315,7 @@ const PreviewPR = ({ requestId, plantId, metalId, parentFormik, onSelect, window
             allowDelete={false}
             allowAddNewLine={false}
             enableFilters={true}
+            showCounterColumn={true}
             maxAccess={maxAccess}/>
         </Grow>
       </VertLayout>

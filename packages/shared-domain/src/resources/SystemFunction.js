@@ -10,6 +10,7 @@ export const SystemFunction = {
   Items: Module.Inventory * 100 + 6,
   MetalReceiptVoucher: Module.Financials * 100 + 0,
   PaymentVoucher: Module.Financials * 100 + 1,
+  PaymentVoucherExpenses: Module.Financials * 100 + 15,
   ReceiptVoucher: Module.Financials * 100 + 2,
   CreditNote: Module.Financials * 100 + 3,
   DebitNote: Module.Financials * 100 + 4,
@@ -92,6 +93,7 @@ export const SystemFunction = {
   Penalty: Module.EmployeeProfile * 100 + 3,
   JobInfo: Module.EmployeeProfile * 100 + 4,
   PaymentOrder: Module.Financials * 100 + 12,
+  PaymentOrderExpenses: Module.Financials * 100 + 16,
   CurrencyPurchase: Module.CurrencyTrading * 100 + 2,
   CurrencySale: Module.CurrencyTrading * 100 + 3,
   CurrencyCreditOrderPurchase: Module.CurrencyTrading * 100 + 4,
@@ -145,6 +147,8 @@ export const SystemFunction = {
   ScrapAdjustment: Module.Foundry * 100 + 9,
   FixingSalesCancellation: Module.BrokerageTrading * 100 + 4,
   FixingPurchaseCancellation: Module.BrokerageTrading * 100 + 5,
+  MultiCurrencyVoucherReceipt: Module.Financials * 100 + 17,
+  MultiCurrencyVoucherPayment: Module.Financials * 100 + 18,
 }
 
 export const getSystemFunctionModule = functionId => {

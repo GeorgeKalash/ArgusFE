@@ -22,7 +22,7 @@ const ItemCostHistory = props => {
 
   const {
     query: { data },
-    labels: _labels,
+    labels,
     access
   } = useResourceQuery({
     queryFn: fetchGridData,
@@ -32,44 +32,69 @@ const ItemCostHistory = props => {
 
   const columns = [
     {
+      field: 'reference',
+      headerName: labels.reference,
+      flex: 1
+    },
+    {
+      field: 'dtName',
+      headerName: labels.docType,
+      flex: 1
+    },
+    {
       field: 'date',
-      headerName: _labels.date,
+      headerName: labels.date,
       flex: 1,
       type: 'date'
     },
     {
-      field: 'vendorName',
-      headerName: _labels.vendor,
+      field: 'functionName',
+      headerName: labels.systemFunction,
       flex: 1
     },
-    ,
+    {
+      field: 'vendorName',
+      headerName: labels.vendor,
+      flex: 1
+    },
     {
       field: 'currencyName',
-      headerName: _labels.currency,
+      headerName: labels.currency,
       flex: 1
+    },
+    {
+      field: 'qty',
+      headerName: labels.qty,
+      flex: 1,
+      type: 'number'
     },
     {
       field: 'baseLaborPrice',
-      headerName: _labels.baseLaborPrice,
+      headerName: labels.baseLaborPrice,
       flex: 1,
       type: 'number'
     },
     {
       field: 'unitPrice',
-      headerName: _labels.unitPrice,
+      headerName: labels.unitPrice,
       flex: 1,
       type: 'number'
     },
     {
       field: 'markdown',
-      headerName: _labels.markdown,
+      headerName: labels.markdown,
       flex: 1,
       type: 'number'
     },
-
     {
       field: 'tradeDiscount',
-      headerName: _labels.tradeDiscount,
+      headerName: labels.tradeDiscount,
+      flex: 1,
+      type: 'number'
+    },
+    {
+      field: 'netCost',
+      headerName: labels.netCost,
       flex: 1,
       type: 'number'
     }
@@ -87,16 +112,17 @@ const ItemCostHistory = props => {
       <Fixed>
         <Grid container spacing={2} sx={{ p: 2 }}>
           <Grid item xs={5}>
-            <CustomTextField label={_labels.sku} value={obj.sku} readOnly maxAccess={access}/>
+            <CustomTextField label={labels.sku} value={obj.sku} readOnly maxAccess={access}/>
           </Grid>
           <Grid item xs={6}></Grid>
           <Grid item xs={5}>
-            <CustomTextField label={_labels.itemName} value={obj.itemName} readOnly maxAccess={access}/>
+            <CustomTextField label={labels.itemName} value={obj.itemName} readOnly maxAccess={access}/>
           </Grid>
         </Grid>
       </Fixed>
       <Grow>
         <Table
+          name='table'
           columns={columns}
           gridData={data}
           rowId={['recordId']}
@@ -108,6 +134,6 @@ const ItemCostHistory = props => {
   )
 }
 
-ItemCostHistory.width = 1000
+ItemCostHistory.width = 1300
 
 export default ItemCostHistory

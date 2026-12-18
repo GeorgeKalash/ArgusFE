@@ -63,8 +63,8 @@ const Category = () => {
   useEffect(() => {
     ;(async () => {
       const response = await getRequest({
-        extension: InventoryRepository.Category.page,
-        parameters: `_pageSize=1000&_startAt=0&_name=`
+        extension: InventoryRepository.Category.qry,
+        parameters: ``
       })
       setDataTree(response)
     })()

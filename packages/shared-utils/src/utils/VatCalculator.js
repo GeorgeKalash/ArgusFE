@@ -19,10 +19,9 @@ class VatCalcRow {
 
 const calcVatAmountPerTaxDetail = (vatCalcRow, taxDetail) => {
   let vatAmount = 0
-
   switch (taxDetail.taxBase) {
     case TAXBASE_POU:
-      if (vatCalcRow.tdPct == 0) {
+      if (!vatCalcRow.tdPct || vatCalcRow.tdPct == 0) {
         vatAmount = (vatCalcRow.extendedPrice * taxDetail.amount) / 100
       } else {
         const tdExtendedPrice = vatCalcRow.extendedPrice * (1 - vatCalcRow.tdPct / 100)
@@ -43,7 +42,7 @@ const calcVatAmountPerTaxDetail = (vatCalcRow, taxDetail) => {
       vatAmount = 0
       break
   }
-
+  
   return vatAmount
 }
 
