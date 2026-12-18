@@ -38,9 +38,12 @@ const MaterialAdjustmentDTD = () => {
     access,
     paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: InventoryRepository.DocumentTypeDefaults.page,
-    datasetId: ResourceIds.MaterialTransferDTD
+    datasetId: ResourceIds.MaterialTransferDTD,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.MaterialAdjustment}
+    }
   })
 
   const columns = [

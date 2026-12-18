@@ -12,6 +12,7 @@ import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
 import { SaleRepository } from '@argus/repositories/src/repositories/SaleRepository'
 import DocumentTypeDefaultForm from './forms/DocumentTypeDefaultForm'
+import { SystemFunction } from '@argus/shared-domain/src/resources/SystemFunction'
 
 const DocumentTypeDefault = () => {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -23,7 +24,7 @@ const DocumentTypeDefault = () => {
 
     const response = await getRequest({
       extension: SaleRepository.DocumentTypeDefault.qry,
-      parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}&_filter=&_functionId=5106`
+      parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}&_filter=&_functionId=${SystemFunction.ConsignmentOut}`
     })
 
     return { ...response, _startAt: _startAt }
@@ -36,9 +37,12 @@ const DocumentTypeDefault = () => {
     refetch,
     access
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: SaleRepository.DocumentTypeDefault.qry,
-    datasetId: ResourceIds.DocumentTypeDefault
+    datasetId: ResourceIds.DocumentTypeDefault,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.ConsignmentOut}
+    }
   })
 
   const columns = [

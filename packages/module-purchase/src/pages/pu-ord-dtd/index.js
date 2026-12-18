@@ -38,9 +38,12 @@ const PurchaseOrderDTD = () => {
     access,
     paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: PurchaseRepository.DocumentTypeDefault.page,
-    datasetId: ResourceIds.PurchaseOrderDTD
+    datasetId: ResourceIds.PurchaseOrderDTD,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.PurchaseOrder}
+    }
   })
 
   const columns = [
