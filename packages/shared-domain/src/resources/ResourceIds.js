@@ -691,6 +691,7 @@ export const ResourceIds = {
   FixingPurchaseCancellation: 38307,
   PVECostCenters: 31633,
   POECostCenters: 31632,
+  ItemSellingHistory: 51352,
   ProductionBatch: 42148,
   ProductionVariety: 42149,
   RawMaterialSites: 42150,

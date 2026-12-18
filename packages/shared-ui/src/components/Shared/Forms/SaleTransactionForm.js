@@ -70,6 +70,7 @@ import FIReceiptVoucherForm from './FIReceiptVoucherForm'
 import { useStackValueLink } from '@argus/shared-hooks/src/hooks/useStackValueLink'
 import { useRecordLock } from '@argus/shared-hooks/src/hooks/useRecordLock'
 import BarcodesTable from '@argus/shared-ui/src/components/Shared/BarcodesTable'
+import ItemSellingHistory from '@argus/shared-ui/src/components/Shared/ItemSellingHistory'
 
 export default function SaleTransactionForm({
   recordId,
@@ -450,7 +451,7 @@ export default function SaleTransactionForm({
     })
   }
 
-  async function handleBarcode(update, newRow) {
+  async function handleBarcode(update, newRow, selectedMuId, saleDescription) {
     if (!newRow?.barcode) return
 
     const ItemConvertPrice = await getItemConvertPrice2(newRow)
@@ -465,12 +466,22 @@ export default function SaleTransactionForm({
     const itemInfo = await getItem(ItemConvertPrice?.itemId)
     getFilteredMU(itemInfo?.itemId, itemInfo?.msId)
 
-    const defaultMu = measurements?.filter(item => item.recordId === itemInfo?.defSaleMUId)?.[0]
+    const muId = selectedMuId ?? ItemConvertPrice?.muId ?? itemInfo?.defSaleMUId
+    const defaultMu = measurements?.find(item => item.recordId === muId)
 
-    await barcodeSkuSelection(update, newRow, ItemConvertPrice, itemPhysProp, itemInfo, true, defaultMu)
+    await barcodeSkuSelection(
+      update,
+      newRow,
+      ItemConvertPrice,
+      itemPhysProp,
+      itemInfo,
+      true,
+      defaultMu,
+      saleDescription
+    )
   }
 
-  async function barcodeSkuSelection(update, newRow, ItemConvertPrice, itemPhysProp, itemInfo, setItemInfo, defaultMu) {
+  async function barcodeSkuSelection(update, newRow, ItemConvertPrice, itemPhysProp, itemInfo, setItemInfo, defaultMu, saleDescription) {
     let result = {}
     const weight = itemPhysProp?.weight || 0
     const metalPurity = itemPhysProp?.metalPurity ?? 0
@@ -500,6 +511,8 @@ export default function SaleTransactionForm({
 
     if (parseFloat(unitPrice) < parseFloat(minPrice)) {
       ShowMinPriceValueErrorMessage(minPrice, unitPrice)
+    } else if (setItemInfo && !(parseFloat(unitPrice) > 0)) {
+      stackError({ message: labels.itemNotPriced })
     }
 
     if (setItemInfo) {
@@ -507,7 +520,7 @@ export default function SaleTransactionForm({
         ...result,
         sku: ItemConvertPrice?.sku,
         barcode: ItemConvertPrice?.barcode || newRow?.barcode || '',
-        itemName: ItemConvertPrice?.itemName,
+        itemName: saleDescription || ItemConvertPrice?.itemName,
         itemId: ItemConvertPrice?.itemId,
         trackBy: itemInfo?.trackBy
       }
@@ -665,10 +678,12 @@ export default function SaleTransactionForm({
                 return
               }
 
-              handleBarcode(changes => updateRow({ id: row.id, changes, focusField: 'qty' }), {
-                ...row,
-                barcode: selected.barcode
-              })
+              handleBarcode(
+                changes => updateRow({ id: row.id, changes, focusField: 'qty' }),
+                { ...row, barcode: selected.barcode },
+                selected.muId,
+                selected.scaleDescription
+              )
             }
           }
         })
@@ -936,6 +951,28 @@ export default function SaleTransactionForm({
       component: 'numberfield',
       label: labels.priceWithVAT,
       name: 'priceWithVAT'
+    },
+    {
+      component: 'button',
+      name: 'sellingHistory',
+      props: {
+        imgSrc: '/images/buttonsIcons/popup-black.png',
+        onCondition: row => {
+          return {
+            disabled: !row?.itemId
+          }
+        }
+      },
+      label: labels.itemSellingHistory,
+      onClick: (e, row) => {
+        stack({
+          Component: ItemSellingHistory,
+          props: {
+            itemId: row?.itemId,
+            clientId: formik?.values?.header?.clientId
+          }
+        })
+      }
     },
     {
       component: 'numberfield',
@@ -2638,4 +2675,3 @@ export default function SaleTransactionForm({
 }
 SaleTransactionForm.width = 1330
 SaleTransactionForm.height = 720
-

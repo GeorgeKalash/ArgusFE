@@ -333,5 +333,8 @@ export const SaleRepository = {
     del: service + 'delDTGT',
     page: service + 'pageDTGT',
     get: service + 'getDTGT'
+  },
+  ItemSellingHistory: {
+   qry: service + 'qrySIH',
   }
 }
