@@ -16,9 +16,12 @@ const ItemSellingHistory = ({ itemId, clientId, window }) => {
     labels,
     access
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: SaleRepository.ItemSellingHistory.qry,
-    datasetId: ResourceIds.ItemSellingHistory
+    datasetId: ResourceIds.ItemSellingHistory,
+    filter: {
+      filterFn: fetchGridData,
+      default: { itemId, clientId }
+    }
   })
 
   useSetWindow({ title: labels.itemSellingHistory, window })
