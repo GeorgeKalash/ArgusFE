@@ -52,7 +52,7 @@ export default function BarcodesTable({ onSelect, window, initialSearch = '', on
     },
     {
       field: 'scaleDescription', 
-      headerName: labels.scaleDescription, 
+      headerName: labels.saleDescription, 
       flex: 1
     },
     {

@@ -11,7 +11,8 @@ import { VertLayout } from '@argus/shared-ui/src/components/Layouts/VertLayout'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
 import CustomNumberField from '@argus/shared-ui/src/components/Inputs/CustomNumberField'
 import { EmployeeRepository } from '@argus/repositories/src/repositories/EmployeeRepository'
-import Form from '@argus/shared-ui/src/components/Shared/Form'
+import FormShell from '@argus/shared-ui/src/components/Shared/FormShell'
+import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
 
 export default function HRDimensionValueForm({ labels, maxAccess, dimNum, id }) {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -21,13 +22,15 @@ export default function HRDimensionValueForm({ labels, maxAccess, dimNum, id }) 
     endpointId: EmployeeRepository.EmployeeDimensionValue.qry
   })
 
+  const initialValues = {
+    id: null,
+    dimension: dimNum,
+    reference: '',
+    name: ''
+  }
+
   const { formik } = useForm({
-    initialValues: {
-      id: null,
-      dimension: dimNum,
-      reference: '',
-      name: ''
-    },
+    initialValues,
     maxAccess,
     validationSchema: yup.object({
       name: yup.string().required(),
@@ -59,7 +62,7 @@ export default function HRDimensionValueForm({ labels, maxAccess, dimNum, id }) 
   }, [id])
 
   return (
-    <Form onSave={formik.handleSubmit} maxAccess={maxAccess}>
+    <FormShell resourceId={ResourceIds.HRDimensionValue} form={formik} maxAccess={maxAccess} editMode={editMode} isInfo={false} onClear={() => formik.resetForm({ values: initialValues  })}>    
       <VertLayout>
         <Grow>
           <Grid container spacing={2}>
@@ -104,6 +107,6 @@ export default function HRDimensionValueForm({ labels, maxAccess, dimNum, id }) 
           </Grid>
         </Grow>
       </VertLayout>
-    </Form>
+    </FormShell>
   )
 }

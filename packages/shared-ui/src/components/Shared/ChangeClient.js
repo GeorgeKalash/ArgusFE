@@ -36,7 +36,8 @@ export default function ChangeClient({ formValues, onSubmit, window }) {
       changeToName: '',
       changeBillAddressId: null,
       changeBill: '',
-      changeSzId: null
+      changeSzId: null,
+      changeVatNumber: ''
     },
     validateOnChange: true,
     validationSchema: yup.object({
@@ -50,7 +51,9 @@ export default function ChangeClient({ formValues, onSubmit, window }) {
           clientRef: values.changeToRef,
           billAddressId: values.changeBillAddressId,
           billAddress: values.changeBill,
-          szId: values.changeSzId
+          szId: values.changeSzId,
+          contactId: null,
+          vatNumber: values.changeVatNumber
         }
 
         onSubmit(fields)
@@ -182,6 +185,7 @@ export default function ChangeClient({ formValues, onSubmit, window }) {
                 formik.setFieldValue('changeBillId', isValid ? newValue?.billAddressId : null)
                 formik.setFieldValue('changeBill', isValid ? newValue?.billAddress : '')
                 formik.setFieldValue('changeSzId', isValid ? newValue?.szId : null)
+                formik.setFieldValue('changeVatNumber', isValid ? newValue?.vatNumber : null)
               }}
               errorCheck={'changeToId'}
             />

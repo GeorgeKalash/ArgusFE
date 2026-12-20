@@ -62,5 +62,9 @@ export const commonResourceIds = [
   ResourceIds.BarcodesTable,
   ResourceIds.Items,
   ResourceIds.PVECostCenters,
-  ResourceIds.POECostCenters
+  ResourceIds.POECostCenters,
+  ResourceIds.ItemSellingHistory,
+  ResourceIds.ProductionVariety,
+  ResourceIds.MultiCurrencyPV,
+  ResourceIds.MultiCurrencyRV,
 ]

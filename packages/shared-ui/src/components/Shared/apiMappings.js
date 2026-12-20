@@ -70,7 +70,7 @@ export const apiMappings = {
     //Item Category
     type: COMBOBOX,
     endpoint: InventoryRepository.Category.qry,
-    parameters: '_startAt=0&_pageSize=1000&_name=',
+    parameters: '',
     valueField: 'recordId',
     displayField: ['caRef', 'name'],
     columnsInDropDown: [
@@ -1322,6 +1322,16 @@ export const apiMappings = {
   [ResourceIds.IVBrands]: {
     type: COMBOBOX,
     endpoint: InventoryRepository.Brands.qry,
+    valueField: 'recordId',
+    displayField: ['reference', 'name'],
+    columnsInDropDown: [
+      { key: 'reference', value: 'Reference' },
+      { key: 'name', value: 'Name' }
+    ]
+  },
+  [ResourceIds.WorkCenterGroups]: {
+    type: COMBOBOX,
+    endpoint: ManufacturingRepository.WorkCenterGroups.qry,
     valueField: 'recordId',
     displayField: ['reference', 'name'],
     columnsInDropDown: [

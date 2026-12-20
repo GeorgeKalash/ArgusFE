@@ -18,11 +18,14 @@ export default function OperationsTab({ store, labels, access }) {
   const {
     query: { data }
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: ManufacturingRepository.Worksheet.summary,
     datasetId: resourceId,
     params: { disabledReqParams: true, maxAccess: access },
-    enabled: Boolean(recordId)
+    enabled: Boolean(recordId),
+    filter: {
+      filterFn: fetchGridData,
+      default: { worksheetId: recordId }
+    }
   })
 
   async function fetchGridData() {

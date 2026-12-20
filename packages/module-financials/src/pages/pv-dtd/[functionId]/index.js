@@ -10,15 +10,16 @@ import { Fixed } from '@argus/shared-ui/src/components/Layouts/Fixed'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
 import { FinancialRepository } from '@argus/repositories/src/repositories/FinancialRepository'
-import { SystemFunction } from '@argus/shared-domain/src/resources/SystemFunction'
+import PVDocTypeDefaultsForm from './form/PVDocTypeDefaultsForm'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
-import PaymentOrderDTDForm from './Forms/PaymentOrderDTDForm'
+import { Router } from '@argus/shared-domain/src/lib/useRouter'
 
-const PaymentOrderDTD = () => {
+const PVDocTypeDefaults = () => {
   const { getRequest, postRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
 
   const { stack } = useWindow()
+  const { functionId } = Router()
 
   async function fetchGridData(options = {}) {
     const { _startAt = 0, _pageSize = 50 } = options
@@ -26,7 +27,7 @@ const PaymentOrderDTD = () => {
     const response = await getRequest({
       extension: FinancialRepository.FIDocTypeDefaults.page,
 
-      parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}&_functionId=${SystemFunction.PaymentOrder}`
+      parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}&filter=&_functionId=${functionId}`
     })
 
     return { ...response, _startAt: _startAt }
@@ -42,7 +43,11 @@ const PaymentOrderDTD = () => {
   } = useResourceQuery({
     queryFn: fetchGridData,
     endpointId: FinancialRepository.FIDocTypeDefaults.page,
-    datasetId: ResourceIds.PaymentOrderDTD
+    datasetId: ResourceIds.FIDocTypeDefaults,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId }
+    }
   })
 
   const columns = [
@@ -56,11 +61,8 @@ const PaymentOrderDTD = () => {
       headerName: labels.plant,
       flex: 1
     },
-    { 
-      field: 'paymentMethodName', 
-      headerName: labels.paymentMethod, 
-      flex: 1
-    },
+
+    { field: 'paymentMethodName', headerName: labels.paymentMethod, flex: 1 },
     {
       field: 'cashAccountName',
       headerName: labels.cashAccount,
@@ -87,11 +89,12 @@ const PaymentOrderDTD = () => {
 
   function openForm(dtId) {
     stack({
-      Component: PaymentOrderDTDForm,
+      Component: PVDocTypeDefaultsForm,
       props: {
         labels,
         recordId: dtId,
-        maxAccess: access
+        maxAccess: access,
+        functionId
       },
       width: 500,
       height: 400,
@@ -106,7 +109,6 @@ const PaymentOrderDTD = () => {
       </Fixed>
       <Grow>
         <Table
-          name='table'
           columns={columns}
           gridData={data}
           rowId={['dtId']}
@@ -123,4 +125,4 @@ const PaymentOrderDTD = () => {
   )
 }
 
-export default PaymentOrderDTD
+export default PVDocTypeDefaults

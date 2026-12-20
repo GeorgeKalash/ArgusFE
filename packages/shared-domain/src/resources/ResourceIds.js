@@ -156,6 +156,7 @@ export const ResourceIds = {
   ProductionLines: 42107,
   WorkCenters: 42101,
   WorkCenterWorkForce: 42146,
+  OpenPORawMaterial: 42147,
   Operations: 42102,
   Machines: 42106,
   GateKeeper: 42322,
@@ -489,7 +490,7 @@ export const ResourceIds = {
   SerialsTrackings: 41111,
   JobsInProcess: 42309,
   SerialNumber: 41109,
-  CategoryPriceGroup: 51119,
+  PriceGroupMatrix: 51119,
   PostWorkCenterJob: 42330,
   ProductionShifts: 42113,
   CostGroup: 42120,
@@ -690,7 +691,14 @@ export const ResourceIds = {
   FixingPurchaseCancellation: 38307,
   PVECostCenters: 31633,
   POECostCenters: 31632,
-
+  ItemSellingHistory: 51352,
+  ProductionBatch: 42148,
+  ProductionVariety: 42149,
+  RawMaterialSites: 42150,
+  WorkCenterWIPItems: 42152,
+  MultiCurrencyRV: 31350,
+  MultiCurrencyPV: 31351,
+  
   // GL
   GLSalesInvoice: 51604,
   GLSalesReturn: 51605,
@@ -743,6 +751,8 @@ export const ResourceIds = {
   GLJTCheckout: 31631,
   GLFixingSalesCancellation: 38606,
   GLFixingPurchasesCancellation: 38607,
+  GLMultiCurrencyRV: 31636,
+  GLMultiCurrencyPV: 31637,
 
   BtDefaults: 38601,
   CommodityPair: 38101,

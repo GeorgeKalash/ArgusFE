@@ -24,7 +24,7 @@ const Plants = () => {
     clear,
     filterBy,
     refetch,
-    labels: _labels,
+    labels,
     paginationParameters,
     invalidate,
     access
@@ -62,27 +62,32 @@ const Plants = () => {
   const columns = [
     {
       field: 'reference',
-      headerName: _labels.reference,
+      headerName: labels.reference,
       flex: 1
     },
     {
       field: 'name',
-      headerName: _labels.name,
+      headerName: labels.name,
       flex: 1
     },
     {
       field: 'costCenterName',
-      headerName: _labels.costCenter,
+      headerName: labels.costCenter,
       flex: 1
     },
     {
       field: 'groupName',
-      headerName: _labels.plantGrp,
+      headerName: labels.plantGrp,
+      flex: 1
+    },
+    {
+      field: 'typeName',
+      headerName: labels.type,
       flex: 1
     },
     {
       field: 'isInactive',
-      headerName: _labels.isInactive,
+      headerName: labels.isInactive,
       type: 'checkbox',
       flex: 1
     }
@@ -110,14 +115,14 @@ const Plants = () => {
     stack({
       Component: PlantWindow,
       props: {
-        labels: _labels,
+        labels,
         recordId,
         editMode: recordId && true,
         maxAccess: access
       },
       width: 800,
-      height: 640,
-      title: _labels.plant
+      height: 670,
+      title: labels.plant
     })
   }
 
@@ -131,7 +136,7 @@ const Plants = () => {
           onAdd={addPlant}
           onSearch={search}
           onSearchClear={clear}
-          labels={_labels}
+          labels={labels}
           inputSearch={true}
           previewReport={ResourceIds.Plants}
         />

@@ -9,24 +9,21 @@ import { VertLayout } from '@argus/shared-ui/src/components/Layouts/VertLayout'
 import { Fixed } from '@argus/shared-ui/src/components/Layouts/Fixed'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
-import { FinancialRepository } from '@argus/repositories/src/repositories/FinancialRepository'
-import { SystemFunction } from '@argus/shared-domain/src/resources/SystemFunction'
-import PVDocTypeDefaultsForm from './form/PVDocTypeDefaultsForm'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
+import { ManufacturingRepository } from '@argus/repositories/src/repositories/ManufacturingRepository'
+import ProductionBatchForm from './forms/ProductionBatchForm'
 
-const RVDocTypeDefaults = () => {
+export default function ProductionBatch () {
   const { getRequest, postRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
-
   const { stack } = useWindow()
 
   async function fetchGridData(options = {}) {
     const { _startAt = 0, _pageSize = 50 } = options
 
     const response = await getRequest({
-      extension: FinancialRepository.FIDocTypeDefaults.page,
-
-      parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}&filter=&_functionId=${SystemFunction.PaymentVoucher}`
+      extension: ManufacturingRepository.ProductionBatch.page,
+      parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}`
     })
 
     return { ...response, _startAt: _startAt }
@@ -34,65 +31,59 @@ const RVDocTypeDefaults = () => {
 
   const {
     query: { data },
-    labels: _labels,
+    labels,
     paginationParameters,
     refetch,
-    access,
-    invalidate
+    invalidate,
+    access
   } = useResourceQuery({
     queryFn: fetchGridData,
-    endpointId: FinancialRepository.FIDocTypeDefaults.page,
-    datasetId: ResourceIds.FIDocTypeDefaults
+    endpointId: ManufacturingRepository.ProductionBatch.page,
+    datasetId: ResourceIds.ProductionBatch
   })
 
   const columns = [
     {
-      field: 'dtName',
-      headerName: _labels.doctype,
+      field: 'reference',
+      headerName: labels.reference,
       flex: 1
     },
     {
-      field: 'plantName',
-      headerName: _labels.plant,
+      field: 'name',
+      headerName: labels.name,
       flex: 1
     },
-
-    { field: 'paymentMethodName', headerName: _labels.paymentMethod, flex: 1 },
     {
-      field: 'cashAccountName',
-      headerName: _labels.cashAccount,
-      flex: 1
+      field: 'daysCount',
+      headerName: labels.daysCount,
+      flex: 1,
+      type: 'number',
     }
   ]
 
-  const add = () => {
-    openForm()
-  }
-
-  const edit = obj => {
-    openForm(obj?.dtId)
-  }
+  const add = () => { openForm() }
+  const edit = obj => { openForm(obj?.recordId) }
 
   const del = async obj => {
     await postRequest({
-      extension: FinancialRepository.FIDocTypeDefaults.del,
+      extension: ManufacturingRepository.ProductionBatch.del,
       record: JSON.stringify(obj)
     })
     invalidate()
     toast.success(platformLabels.Deleted)
   }
 
-  function openForm(dtId) {
+  function openForm(recordId) {
     stack({
-      Component: PVDocTypeDefaultsForm,
+      Component: ProductionBatchForm,
       props: {
-        labels: _labels,
-        recordId: dtId,
+        labels,
+        recordId,
         maxAccess: access
       },
       width: 500,
-      height: 400,
-      title: _labels.doctypeDefault
+      height: 300,
+      title: labels.productionBatch
     })
   }
 
@@ -103,20 +94,19 @@ const RVDocTypeDefaults = () => {
       </Fixed>
       <Grow>
         <Table
+          name='table'
           columns={columns}
           gridData={data}
-          rowId={['dtId']}
+          rowId={['recordId']}
           onEdit={edit}
           onDelete={del}
           pageSize={50}
-          refetch={refetch}
-          paginationParameters={paginationParameters}
           paginationType='api'
+          paginationParameters={paginationParameters}
+          refetch={refetch}
           maxAccess={access}
         />
       </Grow>
     </VertLayout>
   )
 }
-
-export default RVDocTypeDefaults

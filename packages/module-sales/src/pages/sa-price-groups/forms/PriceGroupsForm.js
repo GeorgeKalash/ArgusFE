@@ -27,13 +27,29 @@ export default function PriceGroupsForm({ labels, maxAccess, recordId }) {
       recordId: recordId || null,
       reference: '',
       name: '',
-      minUnitPrice: '',
-      maxUnitPrice: ''
+      unitPrice: null,
+      minUnitPrice: null,
+      maxUnitPrice: null
     },
-    validateOnChange: true,
     validationSchema: yup.object({
       name: yup.string().required(),
       reference: yup.string().required(),
+      unitPrice: yup
+        .number()
+        .required()
+        .test('unitPriceRange', 'unitPrice must be within the defined price range', function (value) {
+          const { minUnitPrice, maxUnitPrice } = this.parent
+
+          if (value === undefined || value === null) return true
+
+          const minDefined = minUnitPrice != null && minUnitPrice !== 0
+          const maxDefined = maxUnitPrice != null && maxUnitPrice !== 0
+
+          if (minDefined && value < minUnitPrice) return false
+          if (maxDefined && value > maxUnitPrice) return false
+
+          return true
+        }),
       minUnitPrice: yup
         .number()
         .nullable()
@@ -78,7 +94,9 @@ export default function PriceGroupsForm({ labels, maxAccess, recordId }) {
       invalidate()
     }
   })
+
   const editMode = !!formik.values.recordId
+  
   useEffect(() => {
     ;(async function () {
       if (recordId) {
@@ -121,6 +139,21 @@ export default function PriceGroupsForm({ labels, maxAccess, recordId }) {
                 onChange={formik.handleChange}
                 onClear={() => formik.setFieldValue('name', '')}
                 error={formik.touched.name && Boolean(formik.errors.name)}
+              />
+            </Grid>
+            
+            <Grid item xs={12}>
+              <CustomNumberField
+                name='unitPrice'
+                label={labels.unitPrice}
+                value={formik.values.unitPrice}
+                maxAccess={maxAccess}
+                required
+                onChange={formik.handleChange}
+                onClear={() => formik.setFieldValue('unitPrice', null)}
+                error={formik.touched.unitPrice && Boolean(formik.errors.unitPrice)}
+                decimalScale={2}
+                maxLength={10}
               />
             </Grid>
             <Grid item xs={12}>
