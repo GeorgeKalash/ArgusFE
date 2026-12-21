@@ -14,6 +14,7 @@ import { ControlContext } from '@argus/shared-providers/src/providers/ControlCon
 import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
 import { SystemFunction } from '@argus/shared-domain/src/resources/SystemFunction'
 import { ManufacturingRepository } from '@argus/repositories/src/repositories/ManufacturingRepository'
+import CustomCheckBox from '@argus/shared-ui/src/components/Inputs/CustomCheckBox'
 
 export default function WSDTDForm({ labels, maxAccess, recordId, window }) {
   const { platformLabels } = useContext(ControlContext)
@@ -30,7 +31,8 @@ export default function WSDTDForm({ labels, maxAccess, recordId, window }) {
       functionId: SystemFunction.Worksheet,
       dtId: null,
       workCenterId: null,
-      lineId: null
+      lineId: null,
+      applyWIPItemConversion: false
     },
     maxAccess,
     validationSchema: yup.object({
@@ -116,6 +118,15 @@ export default function WSDTDForm({ labels, maxAccess, recordId, window }) {
                   formik.setFieldValue('workCenterId', newValue?.recordId)
                 }}
                 error={formik.touched.workCenterId && Boolean(formik.errors.workCenterId)}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <CustomCheckBox
+                name='applyWIPItemConversion'
+                value={formik.values.applyWIPItemConversion}
+                onChange={event => formik.setFieldValue('applyWIPItemConversion', event.target.checked)}
+                label={labels.applyWIPItemConversion}
+                maxAccess={maxAccess}
               />
             </Grid>
           </Grid>

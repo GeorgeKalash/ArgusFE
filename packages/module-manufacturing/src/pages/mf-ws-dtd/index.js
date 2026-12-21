@@ -58,6 +58,12 @@ const WSDTD = () => {
       field: 'workCenterName',
       headerName: labels.workCenterName,
       flex: 1
+    },
+    {
+      field: 'applyWIPItemConversion',
+      headerName: labels.applyWIPItemConversion,
+      flex: 1,
+      type: 'checkbox'
     }
   ]
 
