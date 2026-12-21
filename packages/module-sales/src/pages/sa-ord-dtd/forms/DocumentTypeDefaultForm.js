@@ -21,7 +21,7 @@ export default function DocumentTypeDefaultForm({ labels, maxAccess, recordId })
   const { platformLabels } = useContext(ControlContext)
 
   const invalidate = useInvalidate({
-    endpointId: SaleRepository.DocumentTypeDefault.qry
+    endpointId: SaleRepository.DocumentTypeDefault.page
   })
 
   const { formik } = useForm({

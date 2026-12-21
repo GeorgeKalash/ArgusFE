@@ -23,8 +23,8 @@ const DocumentTypeDefault = () => {
     const { _startAt = 0, _pageSize = 50 } = options
 
     const response = await getRequest({
-      extension: SaleRepository.DocumentTypeDefault.qry,
-      parameters: `_filter=&_functionId=${SystemFunction.SalesOrder}`
+      extension: SaleRepository.DocumentTypeDefault.page,
+      parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}&_params=&_filter=&_functionId=${SystemFunction.SalesOrder}`
     })
 
     return { ...response, _startAt: _startAt }
@@ -35,9 +35,10 @@ const DocumentTypeDefault = () => {
     labels: _labels,
     invalidate,
     refetch,
+    paginationParameters,
     access
   } = useResourceQuery({
-    endpointId: SaleRepository.DocumentTypeDefault.qry,
+    endpointId: SaleRepository.DocumentTypeDefault.page,
     datasetId: ResourceIds.DocumentTypeDefault,
     filter: {
       filterFn: fetchGridData,
@@ -115,7 +116,8 @@ const DocumentTypeDefault = () => {
           onDelete={del}
           pageSize={50}
           refetch={refetch}
-          paginationType='client'
+          paginationParameters={paginationParameters}
+          paginationType='api'
           maxAccess={access}
         />
       </Grow>
