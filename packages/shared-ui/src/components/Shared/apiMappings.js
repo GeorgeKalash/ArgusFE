@@ -70,7 +70,6 @@ export const apiMappings = {
     //Item Category
     type: COMBOBOX,
     endpoint: InventoryRepository.Category.qry,
-    parameters: '',
     valueField: 'recordId',
     displayField: ['caRef', 'name'],
     columnsInDropDown: [
