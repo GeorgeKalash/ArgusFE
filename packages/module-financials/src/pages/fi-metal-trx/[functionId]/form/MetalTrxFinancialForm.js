@@ -120,7 +120,7 @@ export default function MetalTrxFinancialForm({ labels, access, recordId, functi
           yup.object().shape({
             metalId: yup.string().required(),
             qty: yup.number().required().typeError().positive(),
-            purity: yup.number().required().typeError().positive(),
+            purity: yup.number().required().typeError().positive().max(1000),
             sku: yup.string().required(),
             creditAmount: yup.string().required()
           })
@@ -408,6 +408,7 @@ export default function MetalTrxFinancialForm({ labels, access, recordId, functi
       component: 'numberfield',
       name: 'purity',
       label: labels.purity,
+      props: { maxLength: 6 },
       onChange: ({ row: { update, newRow } }) => {
         const baseSalesMetalValue = (newRow.qty * newRow.purity) / (metal.purity * 1000)
 
