@@ -707,15 +707,19 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
   }
 
   async function onClose() {
-    const copy = { ...formik.values }
-    delete copy.items
-    copy.date = formatDateToApi(copy.date)
-    copy.dueDate = formatDateToApi(copy.dueDate)
-    copy.expectedDeliveryDate = copy.expectedDeliveryDate ? formatDateToApi(copy.expectedDeliveryDate) : null
-
+    const { items, ...header } = formik.values
+    
     const res = await postRequest({
       extension: SaleRepository.SalesOrder.close,
-      record: JSON.stringify(copy)
+      record: JSON.stringify({
+        ...header,
+        time: header.time ? dayjs(header.time).format('HH:mm') : null,
+        date: formatDateToApi(header.date),
+        dueDate: header.dueDate ? formatDateToApi(header.dueDate) : null,
+        expectedDeliveryDate: header.expectedDeliveryDate
+          ? formatDateToApi(header.expectedDeliveryDate)
+          : null
+      })
     })
     toast.success(platformLabels.Closed)
     invalidate()
@@ -723,15 +727,19 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
   }
 
   async function onReopen() {
-    const copy = { ...formik.values }
-    delete copy.items
-    copy.date = formatDateToApi(copy.date)
-    copy.dueDate = formatDateToApi(copy.dueDate)
-    copy.expectedDeliveryDate = copy.expectedDeliveryDate ? formatDateToApi(copy.expectedDeliveryDate) : null
+    const { items, ...header } = formik.values
 
     const res = await postRequest({
       extension: SaleRepository.SalesOrder.reopen,
-      record: JSON.stringify(copy)
+      record: JSON.stringify({
+        ...header,
+        time: header.time ? dayjs(header.time).format('HH:mm') : null,
+        date: formatDateToApi(header.date),
+        dueDate: header.dueDate ? formatDateToApi(header.dueDate) : null,
+        expectedDeliveryDate: header.expectedDeliveryDate
+          ? formatDateToApi(header.expectedDeliveryDate)
+          : null
+      })
     })
 
     toast.success(platformLabels.Reopened)
@@ -740,15 +748,19 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
   }
 
   async function onCancel() {
-    const copy = { ...formik.values }
-    delete copy.items
-    copy.date = formatDateToApi(copy.date)
-    copy.dueDate = formatDateToApi(copy.dueDate)
-    copy.expectedDeliveryDate = copy.expectedDeliveryDate ? formatDateToApi(copy.expectedDeliveryDate) : null
-
+    const { items, ...header } = formik.values
+    
     const res = await postRequest({
       extension: SaleRepository.SalesOrder.cancel,
-      record: JSON.stringify(copy)
+      record: JSON.stringify({
+        ...header,
+        time: header.time ? dayjs(header.time).format('HH:mm') : null,
+        date: formatDateToApi(header.date),
+        dueDate: header.dueDate ? formatDateToApi(header.dueDate) : null,
+        expectedDeliveryDate: header.expectedDeliveryDate
+          ? formatDateToApi(header.expectedDeliveryDate)
+          : null
+      })
     })
 
     toast.success(platformLabels.Cancel)
@@ -757,15 +769,19 @@ const SalesOrderForm = ({ recordId, currency, window }) => {
   }
 
   async function toInvoice() {
-    const copy = { ...formik.values }
-    delete copy.items
-    copy.date = formatDateToApi(copy.date)
-    copy.dueDate = formatDateToApi(copy.dueDate)
-    copy.expectedDeliveryDate = copy.expectedDeliveryDate ? formatDateToApi(copy.expectedDeliveryDate) : null
+    const { items, ...header } = formik.values
 
     const res = await postRequest({
       extension: SaleRepository.SalesOrder.postToInvoice,
-      record: JSON.stringify(copy)
+      record: JSON.stringify({
+        ...header,
+        time: header.time ? dayjs(header.time).format('HH:mm') : null,
+        date: formatDateToApi(header.date),
+        dueDate: header.dueDate ? formatDateToApi(header.dueDate) : null,
+        expectedDeliveryDate: header.expectedDeliveryDate
+          ? formatDateToApi(header.expectedDeliveryDate)
+          : null
+      })
     })
 
     toast.success(platformLabels.Invoice)
