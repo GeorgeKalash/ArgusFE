@@ -45,6 +45,12 @@ export default function BarcodesTable({ onSelect, window, initialSearch = '', on
       flex: 1 
     },
     { 
+      field: 'onhand', 
+      headerName: labels.onhand, 
+      flex: 1,
+      type: 'number'
+    },
+    { 
       field: 'defaultQty', 
       headerName: labels.defaultQty, 
       flex: 1,
