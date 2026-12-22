@@ -12,7 +12,8 @@ import useResourceParams from '@argus/shared-hooks/src/hooks/useResourceParams'
 import { InventoryRepository } from '@argus/repositories/src/repositories/InventoryRepository'
 import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
 
-export default function ItemSize({ sizes, readOnly, onSave, window }) {
+export default function ItemSize({ itemDetails, sizes, readOnly, onSave, window }) {
+  const { itemWeight } = itemDetails
   const { labels, access: maxAccess } = useResourceParams({
     datasetId: ResourceIds.PRItemSize,
     editMode: true
@@ -71,8 +72,18 @@ export default function ItemSize({ sizes, readOnly, onSave, window }) {
       }
     },
     { component: 'textfield', label: labels.sizeName, name: 'sizeName', props: { readOnly: true } },
-    { component: 'numberfield', label: labels.pcs, name: 'pcs', props: { maxLength: 9, decimalScale: 0, allowNegative: false } },
-    { component: 'numberfield', label: labels.qty, name: 'qty', props: { maxLength: 10, decimalScale: 2, allowNegative: false } }
+    { component: 'numberfield', 
+      label: labels.pcs, 
+      name: 'pcs', 
+      props: { maxLength: 9, decimalScale: 0, allowNegative: false },
+      onChange: ({ row: { update, newRow } }) => { update({ qty: (itemWeight || 0) * (newRow?.pcs || 0) }) }
+    },
+    { component: 'numberfield', 
+      label: labels.qty, 
+      name: 'qty', 
+      props: { maxLength: 10, decimalScale: 2, allowNegative: false },
+      onChange: ({ row: { update, newRow } }) => { update({ pcs: itemWeight ? newRow?.qty / itemWeight : 0 }) }
+    }
   ]
 
   return (
