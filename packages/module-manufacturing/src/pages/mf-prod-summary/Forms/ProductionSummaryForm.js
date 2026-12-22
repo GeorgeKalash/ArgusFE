@@ -583,6 +583,7 @@ export default function ProductionSummaryForm({ recordId, labels, access, window
           Component: ItemSize,
           props: {
             readOnly: isPosted,
+            itemDetails: row,
             sizes: row.sizes || [],
             onSave: sizes =>
               formik.setFieldValue(
