@@ -13,7 +13,7 @@ import { InventoryRepository } from '@argus/repositories/src/repositories/Invent
 import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
 
 export default function ItemSize({ itemDetails, sizes, readOnly, onSave, window }) {
-  const { itemWeight } = itemDetails
+  const itemWeight = Number(itemDetails?.itemWeight) || 0
   const { labels, access: maxAccess } = useResourceParams({
     datasetId: ResourceIds.PRItemSize,
     editMode: true
