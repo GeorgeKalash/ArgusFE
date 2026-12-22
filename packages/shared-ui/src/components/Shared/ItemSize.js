@@ -76,7 +76,7 @@ export default function ItemSize({ itemDetails, sizes, readOnly, onSave, window 
       label: labels.pcs, 
       name: 'pcs', 
       props: { maxLength: 9, decimalScale: 0, allowNegative: false },
-      onChange: ({ row: { update, newRow } }) => { update({ qty: (itemWeight || 0) * (newRow?.pcs || 0) }) }
+      onChange: ({ row: { update, newRow } }) => { update({ qty: itemWeight * (newRow?.pcs || 0) }) }
     },
     { component: 'numberfield', 
       label: labels.qty, 
