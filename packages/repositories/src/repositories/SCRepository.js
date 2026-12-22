@@ -51,7 +51,7 @@ export const SCRepository = {
     del: service + 'delCRL'
   },
   DocumentTypeDefaults: {
-    qry: service + 'qryDTD',
+    page: service + 'pageDTD',
     set: service + 'setDTD',
     get: service + 'getDTD',
     del: service + 'delDTD'
