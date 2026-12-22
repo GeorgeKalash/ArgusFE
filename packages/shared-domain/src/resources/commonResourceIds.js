@@ -67,4 +67,5 @@ export const commonResourceIds = [
   ResourceIds.ProductionVariety,
   ResourceIds.MultiCurrencyPV,
   ResourceIds.MultiCurrencyRV,
+  ResourceIds.ActivityDefinedFields,
 ]

@@ -25,6 +25,7 @@ import Form from './Form'
 import StrictConfirmation from './StrictConfirmation'
 import CancelReasonForm from './CancelationReasonForm'
 import WorkFlow from './WorkFlow'
+import ActivityDefinedFields from './ActivityDefinedFields'
 
 export default function FormShell({
   form,
@@ -89,7 +90,12 @@ export default function FormShell({
     }
   }, [form?.values?.recordId])
 
-  actions?.filter(Boolean)?.forEach(action => {
+  const allActions = [
+    ...(actions || []).filter(Boolean),
+    ...(functionId && form?.values?.recordId ? [{ key: 'ActivityDefinedFields', condition: true, onClick: 'ActivityDefinedFields' }] : [])
+  ]
+
+  allActions.forEach(action => {
     if (typeof action?.onClick !== 'function') {
       switch (action?.onClick) {
         case 'onRecordRemarks':
@@ -348,6 +354,18 @@ export default function FormShell({
             })
           }
           break
+        case 'ActivityDefinedFields':
+          action.onClick = () => {
+            stack({
+              Component: ActivityDefinedFields,
+              props: { 
+                functionId, 
+                recordId: form.values?.recordId,
+                disabledSubmit
+              }
+            })
+          }
+          break
         default:
           action.onClick = () => console.log(`Action with key ${action.key} has a string onClick handler.`)
           break
@@ -427,7 +445,7 @@ export default function FormShell({
       isInfo={isInfo}
       isWorkFlow={isWorkFlow}
       isCleared={isCleared}
-      actions={actions}
+      actions={allActions}
       editMode={editMode}
       disabledSubmit={disabledSubmit}
       disabledSavedClear={disabledSavedClear || disabledSubmit}

@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { RequestsContext } from '@argus/shared-providers/src/providers/RequestsContext'
 import { SystemRepository } from '@argus/repositories/src/repositories/SystemRepository'
@@ -11,16 +11,25 @@ import { DataGrid } from '@argus/shared-ui/src/components/Shared/DataGrid'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
 import { DataSets } from '@argus/shared-domain/src/resources/DataSets'
 import Form from '@argus/shared-ui/src/components/Shared/Form'
+import { useWindow } from '@argus/shared-providers/src/providers/windows'
+import * as yup from 'yup'
+import UDLForm from './forms/UDLForm'
 
 const SystemFunction = () => {
   const { getRequest, postRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
+  const { stack } = useWindow()
+  const savedUdfCounts = useRef({})
 
   const getGridData = async () => {
     const resSystemFunction = await getRequest({
       extension: SystemRepository.SystemFunction.qry,
       parameters: `_filter=`
     })
+
+    savedUdfCounts.current = Object.fromEntries(
+      resSystemFunction.list.map(({ functionId, udfCount }) => [functionId, udfCount])
+    )
 
     formik.setValues({
       ...formik.values,
@@ -52,6 +61,13 @@ const SystemFunction = () => {
         }
       ]
     },
+    validationSchema: yup.object({
+      rows: yup.array().of(
+        yup.object().shape({
+          udfCount: yup.number().nullable().max(10),
+        })
+      )
+    }),
     onSubmit: async () => {
       const resultObject = {
         systemFunctionMappings: formik.values.rows
@@ -116,10 +132,31 @@ const SystemFunction = () => {
           { from: 'value', to: 'integrationLevelName' }
         ]
       }
+    },
+    {
+      component: 'numberfield',
+      label: labels.userDefinedCount,
+      name: 'udfCount',
+      props: { allowNegative: false, decimalScale: 0 }
+    },
+    {
+      component: 'button',
+      name: 'userDefinedLabels',
+      label: labels.userDefinedLabels,
+      flex: 0.8,
+      onClick: (e, row) => {
+        stack({
+          Component: UDLForm,
+          props: {
+            row: { ...row, udfCount: savedUdfCounts.current[row.functionId] },
+            labels,
+            maxAccess: access
+          },
+          title: labels.userDefinedLabels
+        })
+      }
     }
   ]
-
-
 
   function handleRowsChange(newValues) {
     const updatedRows = formik.values.rows.map(row => {

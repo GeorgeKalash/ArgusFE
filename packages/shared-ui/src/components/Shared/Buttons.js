@@ -806,5 +806,12 @@ export const getButtons = platformLabels => [
     color: '#231f20',
     image: 'popup-window.png',
     main: false
+  },
+  {
+    key: 'ActivityDefinedFields',
+    label: platformLabels.ActivityDefinedFields,
+    color: '#231f20',
+    image: 'popup-window.png',
+    main: false
   }
 ]
