@@ -15,14 +15,30 @@ import { SystemFunction } from '@argus/shared-domain/src/resources/SystemFunctio
 import { FinancialRepository } from '@argus/repositories/src/repositories/FinancialRepository'
 import BalanceTransferForm from './forms/BalanceTransferForm'
 import { useDocumentTypeProxy } from '@argus/shared-hooks/src/hooks/documentReferenceBehaviors'
-
 import { useRecordLock } from '@argus/shared-hooks/src/hooks/useRecordLock'
+
 const BalanceTfrTrx = () => {
   const { getRequest, postRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
   const { stack } = useWindow()
   const { checkLock } = useRecordLock()
   const { functionId } = Router()
+  
+  const config = {
+    [SystemFunction.BalanceTransferPurchase]: {
+      resourceId: ResourceIds.BalanceTransferPurchase,
+      glResourceId: ResourceIds.GLBalanceTransferPurchase,
+      title: 'balanceTransferPurchase'
+    },
+    [SystemFunction.BalanceTransferSales]: {
+      resourceId: ResourceIds.BalanceTransferSales,
+      glResourceId: ResourceIds.GLBalanceTransferSales,
+      title: 'balanceTransferSale'
+    }
+  }
+
+  const { resourceId, title } = config[functionId] ?? {}
+  const getGLResourceId = functionId => config[functionId]?.glResourceId
 
   async function fetchGridData(options = {}) {
     const { _startAt = 0, _pageSize = 50, params } = options
@@ -35,15 +51,6 @@ const BalanceTfrTrx = () => {
     return { ...response, _startAt: _startAt }
   }
 
-  const getResourceId = functionId => {
-    switch (functionId) {
-      case SystemFunction.BalanceTransferPurchase:
-        return ResourceIds.BalanceTransferPurchase
-      case SystemFunction.BalanceTransferSales:
-        return ResourceIds.BalanceTransferSales
-    }
-  }
-
   async function fetchWithFilter({ filters, pagination }) {
     if (filters.qry)
       return await getRequest({
@@ -52,8 +59,6 @@ const BalanceTfrTrx = () => {
       })
     else return fetchGridData({ _startAt: pagination._startAt || 0, params: filters?.params })
   }
-
-  const resourceId = getResourceId(parseInt(functionId))
 
   const {
     query: { data },
@@ -150,7 +155,7 @@ const BalanceTfrTrx = () => {
   ]
 
   const { proxyAction } = useDocumentTypeProxy({
-    functionId: functionId,
+    functionId,
     action: openForm
   })
 
@@ -171,19 +176,9 @@ const BalanceTfrTrx = () => {
     openForm(obj?.recordId, obj?.status == 3)
   }
 
-  const getGLResourceId = functionId => {
-    const fn = Number(functionId)
-    switch (fn) {
-      case SystemFunction.BalanceTransferPurchase:
-        return ResourceIds.GLBalanceTransferPurchase
-      case SystemFunction.BalanceTransferSales:
-        return ResourceIds.GLBalanceTransferSales
-    }
-  }
-
   async function openForm(recordId, disabled) {
     const canOpen = await checkLock({
-      resourceId: resourceId,
+      resourceId,
       recordId,
       disabled
     })
@@ -202,7 +197,7 @@ const BalanceTfrTrx = () => {
       },
       width: 800,
       height: 550,
-      title: labels.balanceTransfer
+      title: labels[title]
     })
   }
 
