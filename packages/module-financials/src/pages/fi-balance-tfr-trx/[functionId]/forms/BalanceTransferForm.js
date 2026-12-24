@@ -63,7 +63,7 @@ export default function BalanceTransferForm({
   const getEndpoint = (functionId) => repositories[Number(functionId)] ?? null;
 
   const defaultCurrency = systemDefaults?.list?.find(({ key }) => key === 'baseCurrencyId')?.value
-  const defaultPlant = userDefaults?.list?.find(({ key }) => key === 'plantId')?.value
+  const defaultPlant = parseInt(userDefaults?.list?.find(({ key }) => key === 'plantId')?.value)
 
   const { formik } = useForm({
     behavior: { key: 'dtId', value: documentType?.dtId, fieldBehavior: documentType?.reference },
@@ -72,7 +72,7 @@ export default function BalanceTransferForm({
       dtId: null,
       reference: '',
       date: new Date(),
-      plantId: parseInt(defaultPlant),
+      plantId: defaultPlant,
       spId: null,
       fromAccountId: null,
       fromCurrencyId: null,
@@ -269,7 +269,7 @@ export default function BalanceTransferForm({
         parameters: `_dtId=${dtId}`
       })
 
-      formik.setFieldValue('plantId', res?.record?.plantId || null)
+      formik.setFieldValue('plantId', res?.record?.plantId || defaultPlant || null)
       formik.setFieldValue('spId', res?.record?.spId || null)
       formik.setFieldValue('fromCurrencyId', res?.record?.currencyId || null)
 

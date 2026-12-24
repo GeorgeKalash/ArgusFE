@@ -108,6 +108,7 @@ export default function BalanceTransferTrxDTD({ labels, maxAccess, recordId, fun
                 maxAccess={maxAccess}
                 onChange={(_, newValue) => {
                   formik.setFieldValue('plantId', newValue?.recordId || null)
+                  !newValue?.recordId && formik.setFieldValue('spId', null)
                 }}
                 error={formik.touched.plantId && Boolean(formik.errors.plantId)}
               />
@@ -115,6 +116,7 @@ export default function BalanceTransferTrxDTD({ labels, maxAccess, recordId, fun
             <Grid item xs={12}>
               <ResourceComboBox
                 endpointId={SaleRepository.SalesPerson.qry}
+                filter={item => item.plantId === formik.values.plantId}
                 name='spId'
                 label={labels.salesPerson}
                 valueField='recordId'
@@ -135,6 +137,7 @@ export default function BalanceTransferTrxDTD({ labels, maxAccess, recordId, fun
               <ResourceComboBox
                 endpointId={SystemRepository.Currency.qry}
                 name='currencyId'
+                filter={item => item.currencyType === 2}
                 label={labels.currency}
                 valueField='recordId'
                 displayField={['reference', 'name']}
