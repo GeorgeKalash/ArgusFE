@@ -120,7 +120,7 @@ export default function ItemsForm({ labels, maxAccess: access, setStore, store, 
     onSubmit: async obj => {
       const response = await postRequest({
         extension: InventoryRepository.Items.set,
-        record: JSON.stringify({ ...obj, attachment: null })
+        record: JSON.stringify({ ...obj, attachment: null, trackBy: obj.trackBy || 0 })
       })
 
       if (!obj.recordId) {
