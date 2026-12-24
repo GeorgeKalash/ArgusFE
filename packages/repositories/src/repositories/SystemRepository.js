@@ -310,5 +310,13 @@ export const SystemRepository = {
   },
   ActivityCancellationReason: {
     get: service + 'getACR'
-  }
+  },
+  UserDefinedFieldLabel: {
+    qry: service + 'qryUDFLBL',
+    set2: service + 'set2UDFLBL'
+  },
+  ActivityUserDefinedField: {
+    qry: service + 'qryACTUDF',
+    set2: service + 'set2ACTUDF'
+  },
 }
