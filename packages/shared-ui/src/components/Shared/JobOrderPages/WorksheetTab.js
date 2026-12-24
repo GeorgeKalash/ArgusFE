@@ -38,6 +38,12 @@ export default function WorksheetTab({ store, maxAccess, labels, setRefetchJob }
       flex: 1
     },
     {
+      field: 'seqNo',
+      headerName: labels.routingSequence,
+      flex: 1,
+      type: 'number'
+    },
+    {
       field: 'wcName',
       headerName: labels.workCenter,
       flex: 1
@@ -48,8 +54,20 @@ export default function WorksheetTab({ store, maxAccess, labels, setRefetchJob }
       flex: 1
     },
     {
+      field: 'wipQty',
+      headerName: labels.wipQty,
+      flex: 1,
+      type: 'number'
+    },
+    {
       field: 'rmQty',
       headerName: labels.rmQty,
+      flex: 1,
+      type: 'number'
+    },
+    {
+      field: 'eopQty',
+      headerName: labels.eopQty,
       flex: 1,
       type: 'number'
     },

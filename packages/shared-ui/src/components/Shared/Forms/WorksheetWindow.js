@@ -54,6 +54,6 @@ const WorksheetWindow = ({ recordId, window, joInvalidate }) => {
 }
 
 WorksheetWindow.width = 1200
-WorksheetWindow.height = 650
+WorksheetWindow.height = 670
 
 export default WorksheetWindow
