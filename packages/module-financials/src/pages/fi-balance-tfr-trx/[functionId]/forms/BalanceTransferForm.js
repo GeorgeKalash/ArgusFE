@@ -262,6 +262,25 @@ export default function BalanceTransferForm({
     formik.setFieldValue('toBaseAmount', roundTo(updatedRateRowTo?.baseAmount) || 0)
   }
 
+  const onChangeDT = async dtId => {
+    if (dtId) {
+      const res = await getRequest({
+        extension: FinancialRepository.FIDocTypeDefaults.get,
+        parameters: `_dtId=${dtId}`
+      })
+
+      formik.setFieldValue('plantId', res?.record?.plantId || null)
+      formik.setFieldValue('spId', res?.record?.spId || null)
+      formik.setFieldValue('fromCurrencyId', res?.record?.currencyId || null)
+
+      await onSelectionChange('from', res?.record?.currencyId, formik.values.date, formik.values.fromAmount)
+    }
+  }
+
+  useEffect(() => {
+    if (!recordId && formik.values?.dtId) onChangeDT(formik.values?.dtId)
+  }, [formik.values?.dtId])
+
   return (
     <FormShell
       resourceId={resourceId}
@@ -293,9 +312,10 @@ export default function BalanceTransferForm({
                     displayField={['reference', 'name']}
                     values={formik.values}
                     maxAccess={!editMode && maxAccess}
-                    onChange={(event, newValue) => {
-                      formik.setFieldValue('dtId', newValue?.recordId)
+                    onChange={(_, newValue) => {
                       changeDT(newValue)
+
+                      formik.setFieldValue('dtId', newValue?.recordId || null)
                     }}
                     error={formik.touched.dtId && Boolean(formik.errors.dtId)}
                   />
