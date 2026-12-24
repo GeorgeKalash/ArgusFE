@@ -90,7 +90,9 @@ export const PayrollRepository = {
   GeneratePayroll: {
     gen: service + 'genEM',
     page: service + 'pageEM',
+    qry2: service + 'qryEM2',
     del: service + 'delEM',
+    mail: service + 'mailEM',
   },
   PayrollDetails: {
     qry: service + 'qryED',
