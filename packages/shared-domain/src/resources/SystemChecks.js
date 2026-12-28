@@ -48,6 +48,7 @@ export const SystemChecks = {
 
   //Sales
   SRLNO_TEXT_CHECK: Module.Sales * 100 + 2,
+  POP_EXTENDEDPRICE_WARNING: Module.Sales * 100 + 9,
 
   //Leave Request
   AUTO_CLOSE_LEAVE_REQUEST_ONSAVE: Module.LeaveReq * 100 + 1,
