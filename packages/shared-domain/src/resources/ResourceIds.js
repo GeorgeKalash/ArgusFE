@@ -700,6 +700,7 @@ export const ResourceIds = {
   MultiCurrencyPV: 31351,
   BalanceTransferPurchaseDTD: 31638,
   BalanceTransferSalesDTD: 31639,
+  PayrollFunctions: 75120,
 
   // GL
   GLSalesInvoice: 51604,
