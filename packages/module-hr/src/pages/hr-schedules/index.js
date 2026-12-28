@@ -145,7 +145,7 @@ export default function Schedules(){
           maxAccess={access}
           rowSelection='single'
           showCheckboxColumn={true}
-          handleCheckboxChange={row => scheduleId.current = row?.checked ? row?.recordId : null}
+          handleCheckboxChange={(row, checked) => scheduleId.current = checked ? row?.recordId : null}
         />
       </Grow>
     </VertLayout>
