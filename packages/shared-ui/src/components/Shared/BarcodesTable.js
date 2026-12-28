@@ -51,6 +51,12 @@ export default function BarcodesTable({ onSelect, window, initialSearch = '', on
       type: 'number'
     },
     { 
+      field: 'unitPrice', 
+      headerName: labels.unitPrice, 
+      flex: 1,
+      type: 'number'
+    },
+    { 
       field: 'defaultQty', 
       headerName: labels.defaultQty, 
       flex: 1,
@@ -136,5 +142,5 @@ export default function BarcodesTable({ onSelect, window, initialSearch = '', on
   )
 }
 
-BarcodesTable.width = 900
+BarcodesTable.width = 1000
 BarcodesTable.height = 600

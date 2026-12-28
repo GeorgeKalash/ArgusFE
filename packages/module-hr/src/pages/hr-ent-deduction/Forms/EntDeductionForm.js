@@ -18,6 +18,7 @@ import { EmployeeRepository } from '@argus/repositories/src/repositories/Employe
 import { PayrollRepository } from '@argus/repositories/src/repositories/PayrollRepository'
 import { MathExpressionRepository } from '@argus/repositories/src/repositories/MathExpressionRepository'
 import { MasterSource } from '@argus/shared-domain/src/resources/MasterSource'
+import { nonReservedIdentifierSchema } from '@argus/shared-utils/src/utils/nonReservedIdentifier'
 
 export default function EntDeductionForm({ labels, recordId, maxAccess, window }) {
   const { platformLabels } = useContext(ControlContext)
@@ -41,7 +42,7 @@ export default function EntDeductionForm({ labels, recordId, maxAccess, window }
     validateOnChange: true,
     validationSchema: yup.object({
       name: yup.string().required(),
-      reference: yup.string().required(),
+      reference: nonReservedIdentifierSchema.required(),
       type: yup.number().required(),
       paycodeRef: yup.string().required()
     }),
