@@ -1408,7 +1408,7 @@ export default function PurchaseTransactionForm({ recordId, functionId, window }
       return {
         ...td,
         invoiceId: formik.values?.header?.recordId || 0,
-        taxSeqNo: td.seqNo,
+        taxSeqNo: td.taxSeqNo || td.seqNo,
         taxScheduleAmount: td.amount || 0,
         amount: calculatedAmount || 0
       }
