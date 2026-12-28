@@ -38,9 +38,12 @@ const CaDocumentTypeDefault = () => {
     refetch,
     access
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: CashBankRepository.DocumentTypeDefault.page,
-    datasetId: ResourceIds.CaDtd
+    datasetId: ResourceIds.CaDtd,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.CashTransfer }
+    }
   })
 
   const columns = [

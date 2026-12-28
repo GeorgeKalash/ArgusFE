@@ -52,10 +52,13 @@ const DraftSerialsInvoice = () => {
     refetch,
     paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: SaleRepository.DocumentTypeDefault.page,
     datasetId: ResourceIds.DraftSerialsInvoiceDTD,
-    DatasetIdAccess: getResourceId(parseInt(functionId))
+    DatasetIdAccess: getResourceId(parseInt(functionId)),
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId }
+    }
   })
 
   const getCorrectLabel = functionId => {

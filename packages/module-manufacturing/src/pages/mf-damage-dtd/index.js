@@ -38,9 +38,12 @@ const DamageDtd = () => {
     access,
     paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: ManufacturingRepository.DocumentTypeDefault.page,
-    datasetId: ResourceIds.MFDamageDtd
+    datasetId: ResourceIds.MFDamageDtd,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.Damage}
+    }
   })
 
   const columns = [
