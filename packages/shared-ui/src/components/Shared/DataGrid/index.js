@@ -42,7 +42,8 @@ export function DataGrid({
   maxLines,
   showCounterColumn = false,
   enableFilters = false,
-  highlightRow
+  highlightRow,
+  onRowLeave
 }) {
   const gridApiRef = useRef(null)
   const { user } = useContext(AuthContext)
@@ -60,6 +61,9 @@ export function DataGrid({
 
   const highlightRef = useRef(highlightRow)
   highlightRef.current = highlightRow
+
+  const onRowLeaveRef = useRef(onRowLeave)
+  onRowLeaveRef.current = onRowLeave
 
   const rowClassRules = useMemo(
     () => ({
@@ -331,11 +335,33 @@ export function DataGrid({
       if (!target) return
       if (isInsidePopup(target)) return
 
+      const [cell] = gridApiRef.current?.getEditingCells() || []
+
+      if (cell) {
+        const clickedRow = target.closest('.ag-row')
+        const clickedRowIndex = clickedRow
+          ? Number(clickedRow.getAttribute('row-index'))
+          : null
+
+        if (!clickedRow || clickedRowIndex !== cell.rowIndex) {
+          const node = gridApiRef.current.getDisplayedRowAtIndex(cell.rowIndex)
+
+          commitIfEditing()
+
+          setTimeout(() => {
+            onRowLeaveRef.current?.(node?.data)
+          }, 100)
+        }
+      }
+
       const pressedButton = target.closest(BUTTON_SELECTOR)
 
       if (gridApiRef.current?.getEditingCells()?.length == 0) return
-    if (!pressedButton || pressedButton.closest(POPUP_PORTAL_SELECTOR)) return
+
+      if (!pressedButton || pressedButton.closest(POPUP_PORTAL_SELECTOR)) return
+
       if (isInsideAgGridUX(pressedButton, e)) return
+
       if (gridApiRef.current?.getEditingCells()?.length > 0) {
         commitIfEditing()
       }
@@ -562,6 +588,10 @@ export function DataGrid({
 
       nextCell.columnIndex = columnIndex
       nextCell.rowIndex = rowIndex
+    }
+
+    if (nextCell.rowIndex !== node.rowIndex) {
+      onRowLeave?.(data)
     }
 
     const field = columns[nextCell.columnIndex]?.field

@@ -806,5 +806,12 @@ export const getButtons = platformLabels => [
     color: '#231f20',
     image: 'popup-window.png',
     main: false
-  }
+  },
+  {
+    key: 'MultiCurrencyVoucher',
+    label: platformLabels.MultiCurrencyVoucher,
+    color: '#A02F13',
+    image: 'invoice.png',
+    main: false
+  },
 ]
