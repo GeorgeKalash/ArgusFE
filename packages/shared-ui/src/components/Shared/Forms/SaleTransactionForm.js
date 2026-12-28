@@ -71,6 +71,8 @@ import { useStackValueLink } from '@argus/shared-hooks/src/hooks/useStackValueLi
 import { useRecordLock } from '@argus/shared-hooks/src/hooks/useRecordLock'
 import BarcodesTable from '@argus/shared-ui/src/components/Shared/BarcodesTable'
 import ItemSellingHistory from '@argus/shared-ui/src/components/Shared/ItemSellingHistory'
+import MultiCurrencyVoucherForm from '../MultiCurrencyVoucherForm'
+import { SystemChecks } from '@argus/shared-domain/src/resources/SystemChecks'
 
 export default function SaleTransactionForm({
   recordId,
@@ -82,7 +84,7 @@ export default function SaleTransactionForm({
   const { stack: stackError } = useError()
   const { stack } = useWindow()
   const { platformLabels } = useContext(ControlContext)
-  const { systemDefaults, userDefaults } = useContext(DefaultsContext)
+  const { systemDefaults, userDefaults, systemChecks } = useContext(DefaultsContext)
   const [cycleButtonState, setCycleButtonState] = useState({ text: '%', value: DIRTYFIELD_TDPCT })
   const [measurements, setMeasurements] = useState([])
   const [address, setAddress] = useState({})
@@ -93,6 +95,7 @@ export default function SaleTransactionForm({
   const filteredMeasurements = useRef([])
   const lastBarcodeSearch = useRef('')
   const [taxDetails, setTaxDetails] = useState([])
+  const popExtendedPriceWarning = systemChecks?.find(item => item.checkId === SystemChecks.POP_EXTENDEDPRICE_WARNING)?.value
 
   const { labels, access } = useResourceParams({
     datasetId: ResourceIds.SalesInvoice,
@@ -511,8 +514,6 @@ export default function SaleTransactionForm({
 
     if (parseFloat(unitPrice) < parseFloat(minPrice)) {
       ShowMinPriceValueErrorMessage(minPrice, unitPrice)
-    } else if (setItemInfo && !(parseFloat(unitPrice) > 0)) {
-      stackError({ message: labels.itemNotPriced })
     }
 
     if (setItemInfo) {
@@ -541,7 +542,7 @@ export default function SaleTransactionForm({
 
     result = {
       ...result,
-      qty: 0,
+      qty: ItemConvertPrice?.qty ?? newRow?.defaultQty ?? 0,
       decimals: measurementSchedule?.decimals,
       isMetal,
       metalId,
@@ -573,7 +574,7 @@ export default function SaleTransactionForm({
       taxDetailsButton: true
     }
 
-    let data = getItemPriceRow({ ...result, id: newRow?.id, qty: newRow?.defaultQty || 0 }, DIRTYFIELD_QTY)
+    let data = getItemPriceRow({ ...result, id: newRow?.id }, DIRTYFIELD_QTY)
 
     const dirtyField = isValidPrice(result.basePrice)
       ? DIRTYFIELD_BASE_PRICE
@@ -1215,7 +1216,38 @@ export default function SaleTransactionForm({
       }
     })
   }
+  
+  const getClientAccount = async () => {
+    const clientId = formik.values?.header?.clientId
 
+    if (!clientId) return null
+
+    const { record } = await getRequest({
+      extension: SaleRepository.Client.get,
+      parameters: `_recordId=${clientId}`
+    })
+
+    return record
+  }
+
+  const MultiCurrencyVoucher = async () => {
+    const account = await getClientAccount()
+    const header = formik.values?.header ?? {}
+
+    stack({
+      Component: MultiCurrencyVoucherForm,
+      props: {
+        recordId: null,
+        functionId: SystemFunction.MultiCurrencyVoucherReceipt,
+        headerValues: {
+          ...header,
+          clientAccount: account?.accountId,
+          clientAccRef: account?.accountRef,
+          clientAccName: account?.accountName
+        }
+      }
+    })
+  }
 
   const actions = [
     {
@@ -1312,6 +1344,12 @@ export default function SaleTransactionForm({
       condition: true,
       onClick: onReceiptVoucher,
       disabled: !isPosted
+    },
+    {
+      key: 'MultiCurrencyVoucher',
+      condition: true,
+      onClick: MultiCurrencyVoucher,
+      disabled: !editMode || isPosted
     }
   ]
 
@@ -2465,6 +2503,9 @@ export default function SaleTransactionForm({
             initialValues={initialValues?.items[0]}
             onSelectionChange={(row, update, field) => {
               if (field == 'muRef') getFilteredMU(row?.itemId, row?.msId)
+            }}
+            onRowLeave={row => {
+              if (popExtendedPriceWarning && row?.itemId && Number(row.extendedPrice) == 0) stackError({ message: labels.itemNotPriced })
             }}
             name='items'
             showCounterColumn={true}

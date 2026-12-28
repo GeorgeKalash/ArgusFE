@@ -42,7 +42,8 @@ export function DataGrid({
   maxLines,
   showCounterColumn = false,
   enableFilters = false,
-  highlightRow
+  highlightRow,
+  onRowLeave
 }) {
   const gridApiRef = useRef(null)
   const { user } = useContext(AuthContext)
@@ -562,6 +563,10 @@ export function DataGrid({
 
       nextCell.columnIndex = columnIndex
       nextCell.rowIndex = rowIndex
+    }
+
+    if (nextCell.rowIndex !== node.rowIndex) {
+      onRowLeave?.(data)
     }
 
     const field = columns[nextCell.columnIndex]?.field

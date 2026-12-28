@@ -40,9 +40,12 @@ const PurchaseDTD = () => {
     refetch,
     paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: PurchaseRepository.DocumentTypeDefault.page,
-    datasetId: ResourceIds.PUDocumentTypeDefaults
+    datasetId: ResourceIds.PUDocumentTypeDefaults,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId }
+    }
   })
 
   const columns = [

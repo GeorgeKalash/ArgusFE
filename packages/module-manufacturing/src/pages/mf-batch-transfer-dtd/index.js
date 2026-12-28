@@ -39,11 +39,11 @@ const BatchTransferDTD = () => {
     access,
     paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: ManufacturingRepository.DocumentTypeDefault.page2,
     datasetId: ResourceIds.BatchTransferDTD,
     filter: {
       filterFn: fetchWithFilter,
+      default: { functionId: SystemFunction.BatchTransfer}
     }
   })
 

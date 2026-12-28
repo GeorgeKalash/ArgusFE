@@ -107,7 +107,6 @@ export const SaleRepository = {
     page: service + 'pagePT'
   },
   DocumentTypeDefault: {
-    qry: service + 'qryDTD',
     get: service + 'getDTD',
     set: service + 'setDTD',
     del: service + 'delDTD',

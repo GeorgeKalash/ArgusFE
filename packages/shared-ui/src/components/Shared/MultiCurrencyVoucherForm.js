@@ -32,11 +32,17 @@ import { DIRTYFIELD_RATE, getRate } from '@argus/shared-utils/src/utils/RateCalc
 import { FinancialRepository } from '@argus/repositories/src/repositories/FinancialRepository'
 import { MultiCurrencyRepository } from '@argus/repositories/src/repositories/MultiCurrencyRepository'
 
-export default function MultiCurrencyVoucherForm({ recordId, functionId, window }) {
+export default function MultiCurrencyVoucherForm({ recordId, functionId, headerValues, window }) {
   const { getRequest, postRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
   const { systemDefaults, userDefaults } = useContext(DefaultsContext)
-
+  const {
+    currencyId: invoiceCurrencyId,
+    clientAccount: invoiceAccountId,
+    clientAccRef: invoiceAccRef,
+    clientAccName: invoiceAccName
+  } = headerValues ?? {}
+  
   const { labels, access } = useResourceParams({
     datasetId: ResourceIds.MultiCurrencyRV,
     DatasetIdAccess: functionId == SystemFunction.MultiCurrencyVoucherReceipt ? ResourceIds.MultiCurrencyRV : ResourceIds.MultiCurrencyPV,
@@ -95,9 +101,11 @@ export default function MultiCurrencyVoucherForm({ recordId, functionId, window 
       date: new Date(),
       status: 1,
       plantId,
-      accountId: null,
+      accountId: invoiceAccountId || null,
+      accountRef: invoiceAccRef || '',
+      accountName: invoiceAccName || '',
       collectorId: null,
-      currencyId: null,
+      currencyId: invoiceCurrencyId || null,
       amount: null,
       exRate: 1,
       rateCalcMethod: 1,
