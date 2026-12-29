@@ -18,6 +18,8 @@ import CustomTextField from '@argus/shared-ui/src/components/Inputs/CustomTextFi
 import { useInvalidate } from '@argus/shared-hooks/src/hooks/resource'
 import { useBarcodeFieldBehaviours } from '@argus/shared-hooks/src/hooks/useBarcodeFieldBehaviours'
 import CustomCheckBox from '@argus/shared-ui/src/components/Inputs/CustomCheckBox'
+import CustomDatePicker from '@argus/shared-ui/src/components/Inputs/CustomDatePicker'
+import { formatDateFromApi } from '@argus/shared-domain/src/lib/date-helper'
 
 export default function BarcodesForm({ labels, access, store, recordId, msId, barcode, onSuccess }) {
   const { postRequest, getRequest } = useContext(RequestsContext)
@@ -49,7 +51,8 @@ export default function BarcodesForm({ labels, access, store, recordId, msId, ba
       scaleDescription: null,
       posDescription: null,
       barcode: null,
-      isInactive: false
+      isInactive: false,
+      dateLastModified: null
     },
     maxAccess,
     validateOnChange: true,
@@ -73,50 +76,53 @@ export default function BarcodesForm({ labels, access, store, recordId, msId, ba
 
         await imageUploadRef.current.submit()
       }
-      
-      if (onSuccess) onSuccess()
-      
 
-      if (!values.recordId) {
-        toast.success(platformLabels.Added)
-        formik.setFieldValue('recordId', formik.values.barcode)
-        formik.setFieldValue('barcodeId', res.recordId)
-      } else toast.success(platformLabels.Edited)
+      if (onSuccess) onSuccess()
+
+      toast.success(!values.recordId ? platformLabels.Added : platformLabels.Edited)
+
       invalidate()
+      await refetchForm(values.barcode)
     }
   })
 
   const editMode = !!formik.values.recordId
 
+  async function refetchForm(barcode) {
+    const res = await getRequest({
+      extension: InventoryRepository.Barcodes.get,
+      parameters: `_barcode=${encodeURIComponent(barcode)}`
+    })
+
+    formik.setValues({
+      ...res.record,
+      scaleDescription: res.record.scaleDescription,
+      posDescription: res.record.posDescription,
+      barcodeId: res.record.recordId,
+      recordId: res.record.recordId,
+      dateLastModified: res.record.dateLastModified
+        ? formatDateFromApi(res.record.dateLastModified)
+        : null
+    })
+  }
+
   useEffect(() => {
-    ;(async function () {
-      if (store && !editMode) {
-        formik.setValues({
-          ...formik.values,
-          itemId: store?.recordId,
-          sku: store?._reference,
-          itemName: store?._name,
-          posDescription: store?._name,
-          scaleDescription: store?._name
-        })
+    if (store && !editMode) {
+      formik.setValues({
+        ...formik.values,
+        itemId: store?.recordId,
+        sku: store?._reference,
+        itemName: store?._name,
+        posDescription: store?._name,
+        scaleDescription: store?._name
+      })
 
-        return
-      }
-      if (barcode && recordId) {
-        const res = await getRequest({
-          extension: InventoryRepository.Barcodes.get,
-          parameters: `_barcode=${barcode}`
-        })
+      return
+    }
 
-        formik.setValues({
-          ...res.record,
-          scaleDescription: res.record.scaleDescription,
-          posDescription: res.record.posDescription,
-          barcodeId: res?.record.recordId,
-          recordId: res?.record.barcode
-        })
-      }
-    })()
+    if (barcode && recordId) {
+      refetchForm(barcode)
+    }
   }, [])
 
   useEffect(() => {
@@ -192,6 +198,16 @@ export default function BarcodesForm({ labels, access, store, recordId, msId, ba
                     }}
                     error={formik.touched.muId && Boolean(formik.errors.muId)}
                     maxAccess={access}
+                  />
+                </Grid>
+                
+                <Grid item xs={12}>
+                  <CustomDatePicker
+                    name='dateLastModified'
+                    label={labels?.dateLastModified}
+                    value={formik.values.dateLastModified}
+                    maxAccess={access}
+                    readOnly
                   />
                 </Grid>
               </Grid>
