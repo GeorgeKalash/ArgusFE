@@ -99,7 +99,7 @@ export default function BarcodesForm({ labels, access, store, recordId, msId, ba
       scaleDescription: res.record.scaleDescription,
       posDescription: res.record.posDescription,
       barcodeId: res.record.recordId,
-      recordId: res.record.barcode,
+      recordId: res.record.recordId,
       dateLastModified: res.record.dateLastModified
         ? formatDateFromApi(res.record.dateLastModified)
         : null
