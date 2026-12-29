@@ -137,6 +137,7 @@ export default function PayrollFormulaForm({ labels, maxAccess, recordId }) {
                 value={formik.values.formula}
                 maxAccess={maxAccess}
                 required
+                maxLength='300'
                 onChange={formik.handleChange}
                 onClear={() => formik.setFieldValue('formula', '')}
                 error={formik.touched.formula && Boolean(formik.errors.formula)}
