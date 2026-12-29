@@ -112,5 +112,17 @@ export const TimeAttendanceRepository = {
     get: service + 'getVAR',
     set: service + 'setVAR',
     del: service + 'delVAR',
+    snapshot: service + 'snapshotVAR'
+  },
+  AttendancePeriod: {
+    page: service + 'pageFPE',
+    get: service + 'getFPE',
+    set: service + 'setFPE',
+    del: service + 'delFPE',
+    post: service + 'postFPE',
+  },
+  AttendancePeriodEmployee: {
+    qry: service + 'qryFPEMV',
+    set2: service + 'set2FPEMV',
   }
 }

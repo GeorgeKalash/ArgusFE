@@ -4,6 +4,7 @@ approvals -> KVS 8
 delivery -> KVS 63
 woTask -> KVS 89
 wip -> KVS 113
+payroll -> KVS 51
 */
 
 export const StatusBadgeColors = {
@@ -44,6 +45,12 @@ export const StatusBadgeColors = {
     "3": { key: "inQueue", bg: "#ECFDF5", text: "#08503c", border: "#A7F3D0" },
     "4": { key: "cancelled", bg: "#FEF2F2", text: "#B91C1C", border: "#FCA5A5" }
   },
+
+  payrollStatus: {
+    "1": { key: "open", bg: "#EFF6FF", text: "#1D4ED8", border: "#93C5FD" },  
+    "2": { key: "closed", bg: "#FFF7ED", text: "#C2410C", border: "#FDBA74" }, 
+    "3": { key: "posted", bg: "#ECFDF5", text: "#08503c", border: "#A7F3D0" }  
+  }
 };
 
 export const getStatusBadgeColor = (family, value) => {
