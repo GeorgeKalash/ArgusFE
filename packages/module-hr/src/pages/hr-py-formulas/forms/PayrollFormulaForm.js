@@ -1,5 +1,5 @@
 import { Grid } from '@mui/material'
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect } from 'react'
 import * as yup from 'yup'
 import FormShell from '@argus/shared-ui/src/components/Shared/FormShell'
 import toast from 'react-hot-toast'
@@ -12,17 +12,12 @@ import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { useForm } from '@argus/shared-hooks/src/hooks/form'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
 import { PayrollRepository } from '@argus/repositories/src/repositories/PayrollRepository'
-import FormulaEditor from '@argus/shared-ui/src/components/Shared/FormulaEditor'
-import { validateFormula } from '@argus/shared-utils/src/utils/ValidateFormula'
-import FieldSet from '@argus/shared-ui/src/components/Shared/FieldSet'
+import { Fixed } from '@argus/shared-ui/src/components/Layouts/Fixed'
+import Table from '@argus/shared-ui/src/components/Shared/Table'
 
 export default function PayrollFormulaForm({ labels, maxAccess, recordId }) {
   const { platformLabels } = useContext(ControlContext)
-
   const { getRequest, postRequest } = useContext(RequestsContext)
-  const [variables, setVariables] = useState([])
-  const [constants, setConstants] = useState([])
-
   const invalidate = useInvalidate({
     endpointId: PayrollRepository.Formula.page
   })
@@ -32,24 +27,14 @@ export default function PayrollFormulaForm({ labels, maxAccess, recordId }) {
       recordId: recordId || null,
       reference: '',
       name: '',
-      formula: ''
+      formula: '',
+      items: []
     },
     maxAccess,
     validationSchema: yup.object({
       reference: yup.string().required(),
       name: yup.string().required(),
-      formula: yup
-        .string()
-        .required()
-        .test('valid-formula', function (value) {
-          const error = validateFormula(value, variables, constants);  
-
-          if (error) {
-            return this.createError({ message: error });
-          }
-
-          return true;
-        })
+      formula: yup.string().required()
     }),
     onSubmit: async obj => {
       const response = await postRequest({
@@ -74,22 +59,50 @@ export default function PayrollFormulaForm({ labels, maxAccess, recordId }) {
           parameters: `_recordId=${recordId}`
         })
 
-        formik.setValues(res?.record)
+        formik.setValues(res?.record || {})
       }
-      const res2 = await getRequest({
-        extension: PayrollRepository.Formula.getPack,
+
+      const { list } = await getRequest({
+        extension: PayrollRepository.FormulaVariables.qry,
         parameters: ``
       })
 
-      setVariables(res2?.record?.variables);
-      setConstants(res2?.record?.constants);
+      formik.setFieldValue('items', list || [])
     })()
   }, [])
+
+  const appendToFormula = text => {
+    formik.setValues(values => ({
+      ...values,
+      formula: values.formula ? `${values.formula.trimEnd()} ${text}` : text
+    }))
+  }
+
+  const columns = [
+    {
+      field: 'reference',
+      headerName: labels.name,
+      flex: 2,
+      cellStyle: { cursor: 'pointer', userSelect: 'none' },
+      onCellDoubleClicked: ({ value }) => appendToFormula(value)
+    },
+    {
+      field: 'typeName',
+      headerName: labels.type,
+      flex: 2
+    },
+    {
+      field: 'value',
+      headerName: labels.value,
+      flex: 1,
+      type: 'number'
+    }
+  ]
 
   return (
     <FormShell resourceId={ResourceIds.PayrollFormulas} form={formik} maxAccess={maxAccess} editMode={editMode}>
       <VertLayout>
-        <Grow>
+        <Fixed>
           <Grid container spacing={2}>
             <Grid item xs={12}>
               <CustomTextField
@@ -98,7 +111,7 @@ export default function PayrollFormulaForm({ labels, maxAccess, recordId }) {
                 value={formik.values.reference}
                 required
                 maxAccess={maxAccess}
-                maxLength='15'
+                maxLength='20'
                 onChange={formik.handleChange}
                 onClear={() => formik.setFieldValue('reference', '')}
                 error={formik.touched.reference && Boolean(formik.errors.reference)}
@@ -111,27 +124,36 @@ export default function PayrollFormulaForm({ labels, maxAccess, recordId }) {
                 value={formik.values.name}
                 required
                 maxAccess={maxAccess}
-                maxLength='20'
+                maxLength='50'
                 onChange={formik.handleChange}
                 onClear={() => formik.setFieldValue('name', '')}
                 error={formik.touched.name && Boolean(formik.errors.name)}
               />
             </Grid>
             <Grid item xs={12}>
-              <FieldSet title={labels.formula}>
-                <FormulaEditor
-                  name='formula'
-                  value={formik.values.formula}
-                  onChange={formik.setFieldValue}
-                  onBlur={formik.setFieldTouched}
-                  variables={variables}
-                  constants={constants}
-                  error={formik.errors.formula}
-                  touched={formik.touched.formula}
-                />
-              </FieldSet>
+              <CustomTextField
+                name='formula'
+                label={labels.formula}
+                value={formik.values.formula}
+                maxAccess={maxAccess}
+                required
+                onChange={formik.handleChange}
+                onClear={() => formik.setFieldValue('formula', '')}
+                error={formik.touched.formula && Boolean(formik.errors.formula)}
+              />
             </Grid>
           </Grid>
+        </Fixed>
+
+        <Grow>
+          <Table
+            name='table'
+            columns={columns}
+            gridData={{ list: formik.values?.items }}
+            rowId={['recordId']}
+            pagination={false}
+            maxAccess={maxAccess}
+          />
         </Grow>
       </VertLayout>
     </FormShell>
