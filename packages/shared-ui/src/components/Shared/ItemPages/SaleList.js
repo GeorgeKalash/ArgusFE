@@ -16,8 +16,9 @@ import { SystemRepository } from '@argus/repositories/src/repositories/SystemRep
 import { DataSets } from '@argus/shared-domain/src/resources/DataSets'
 import { createConditionalSchema } from '@argus/shared-domain/src/lib/validation'
 import Form from '@argus/shared-ui/src/components/Shared/Form'
+import { formatDateFromApi, formatDateToApi } from '@argus/shared-domain/src/lib/date-helper'
 
-const SalesList = ({ store, labels, maxAccess, formikInitial }) => {
+const SalesList = ({ store, labels, maxAccess, formikInitial, refreshItem }) => {
   const { postRequest } = useContext(RequestsContext)
   const { recordId } = store
   const { platformLabels } = useContext(ControlContext)
@@ -55,7 +56,8 @@ const SalesList = ({ store, labels, maxAccess, formikInitial }) => {
         muId: 0,
         valueType: '',
         value: null,
-        minPrice: null
+        minPrice: null,
+        dateLastModified: null
       }
     ]
   }
@@ -92,10 +94,13 @@ const SalesList = ({ store, labels, maxAccess, formikInitial }) => {
               ...item,
               itemId: recordId,
               muId: item.muId || 0,
-              priceType: item.priceType || 0
+              priceType: item.priceType || 0,
+              dateLastModified: item?.dateLastModified ? formatDateToApi(item?.dateLastModified) : null
             }))
         })
       })
+
+      await refreshItem()
 
       toast.success(platformLabels.Updated)
     }
@@ -108,7 +113,13 @@ const SalesList = ({ store, labels, maxAccess, formikInitial }) => {
     if (prices?.length > 0) {
       formik.setValues(prev => ({
         ...prev,
-        salesTable: prices.map((item, index) => ({ ...item, id: index + 1 }))
+        salesTable: prices.map((item, index) => ({ 
+          ...item, 
+          id: index + 1, 
+          dateLastModified: item.dateLastModified
+          ? formatDateFromApi(item.dateLastModified)
+          : null 
+        }))
       }))
     }
   }, [store?.packB])
@@ -235,7 +246,15 @@ const SalesList = ({ store, labels, maxAccess, formikInitial }) => {
         maxLength: 12,
         decimalScale: 3
       }
-    }
+    },
+    {
+      component: 'date',
+      name: 'dateLastModified',
+      label: labels.dateLastModified,
+      props: {
+        readOnly: true
+      }
+    },
   ]
 
   return (
