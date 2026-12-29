@@ -126,9 +126,7 @@ export default function DocumentTypeMapForm({ labels, maxAccess, recordId, recor
                 values={formik.values}
                 parameters={
                   formik.values.fromFunctionId &&
-                  (formik.values.fromFunctionId
-                    ? `_dgId=${editMode ? '0' : formik.values.fromFunctionId}&_startAt=${0}&_pageSize=${1000}`
-                    : `_dgId=0&_startAt=${0}&_pageSize=${1000}`)
+                  `_dgId=${formik.values.fromFunctionId}&_startAt=0&_pageSize=1000`
                 }
                 maxAccess={maxAccess}
                 onChange={(_, newValue) => {
@@ -170,10 +168,7 @@ export default function DocumentTypeMapForm({ labels, maxAccess, recordId, recor
                 maxAccess={maxAccess}
                 values={formik.values}
                 parameters={
-                  formik.values.toFunctionId &&
-                  (formik.values.toFunctionId
-                    ? `_dgId=${formik.values.toFunctionId}&_startAt=${0}&_pageSize=${1000}`
-                    : `_dgId=0&_startAt=${0}&_pageSize=${1000}`)
+                  formik.values.toFunctionId && `_dgId=${formik.values.toFunctionId}&_startAt=0&_pageSize=1000`
                 }
                 onChange={(_, newValue) => {
                   formik.setFieldValue('dtId', newValue?.recordId)
