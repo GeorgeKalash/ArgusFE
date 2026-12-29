@@ -51,6 +51,7 @@ export default function WorksheetForm({ labels, maxAccess: access, setStore, sto
     initialValues: {
       recordId: null,
       seqNo: 1,
+      joQty: null,
       dtId: null,
       reference: '',
       designRef: '',
@@ -95,8 +96,10 @@ export default function WorksheetForm({ labels, maxAccess: access, setStore, sto
       const data = {
         ...obj,
         date: formatDateToApi(obj?.date),
-        startTime: formatDateToApi(new Date()),
-        endTime: formatDateToApi(new Date())
+        startTime: obj.recordId
+          ? obj.startTime ? formatDateToApi(obj.startTime) : null
+          : formatDateToApi(new Date()),
+        endTime: null
       }
 
       await postRequest({
@@ -132,8 +135,12 @@ export default function WorksheetForm({ labels, maxAccess: access, setStore, sto
         values: {
           ...res?.record,
           date: formatDateFromApi(res?.record?.date),
-          startTime: formatDateFromApi(res?.record?.startTime),
-          endTime: formatDateFromApi(res?.record?.endTime),
+          startTime: res?.record?.startTime
+            ? formatDateFromApi(res.record.startTime)
+            : null,
+          endTime: res?.record?.endTime
+            ? formatDateFromApi(res.record.endTime)
+            : null,
           siteId: res2?.record?.siteId
         }
       })
@@ -168,7 +175,11 @@ export default function WorksheetForm({ labels, maxAccess: access, setStore, sto
   const onPost = async () => {
     const data = {
       ...formik.values,
-      date: formatDateToApi(formik?.values?.date) || null
+      date: formatDateToApi(formik?.values?.date) || null,
+      startTime: formik.values.startTime
+        ? formatDateToApi(formik.values.startTime)
+        : null,
+      endTime: formatDateToApi(new Date())
     }
     await postRequest({
       extension: ManufacturingRepository.Worksheet.post,
@@ -531,6 +542,24 @@ export default function WorksheetForm({ labels, maxAccess: access, setStore, sto
                         name='designRef'
                         label={labels.designRef}
                         value={formik.values.designRef}
+                        readOnly
+                        maxAccess={maxAccess}
+                      />
+                    </Grid>
+                    <Grid item xs={6}>
+                      <CustomNumberField
+                        name='seqNo'
+                        label={labels.routingSequence}
+                        value={formik.values.seqNo}
+                        readOnly
+                        maxAccess={maxAccess}
+                      />
+                    </Grid>
+                    <Grid item xs={6}>
+                      <CustomNumberField
+                        name='joQty'
+                        label={labels.joQty}
+                        value={formik.values.joQty}
                         readOnly
                         maxAccess={maxAccess}
                       />

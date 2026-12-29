@@ -12,6 +12,7 @@ import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
 import { SaleRepository } from '@argus/repositories/src/repositories/SaleRepository'
 import DocumentTypeDefaultForm from './forms/DocumentTypeDefaultForm'
+import { SystemFunction } from '@argus/shared-domain/src/resources/SystemFunction'
 
 const DocumentTypeDefault = () => {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -22,8 +23,8 @@ const DocumentTypeDefault = () => {
     const { _startAt = 0, _pageSize = 50 } = options
 
     const response = await getRequest({
-      extension: SaleRepository.DocumentTypeDefault.qry,
-      parameters: `_filter=&_functionId=5101`
+      extension: SaleRepository.DocumentTypeDefault.page,
+      parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}&_params=&_filter=&_functionId=${SystemFunction.SalesOrder}`
     })
 
     return { ...response, _startAt: _startAt }
@@ -34,11 +35,15 @@ const DocumentTypeDefault = () => {
     labels: _labels,
     invalidate,
     refetch,
+    paginationParameters,
     access
   } = useResourceQuery({
-    queryFn: fetchGridData,
-    endpointId: SaleRepository.DocumentTypeDefault.qry,
-    datasetId: ResourceIds.DocumentTypeDefault
+    endpointId: SaleRepository.DocumentTypeDefault.page,
+    datasetId: ResourceIds.DocumentTypeDefault,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.SalesOrder}
+    }
   })
 
   const columns = [
@@ -111,7 +116,8 @@ const DocumentTypeDefault = () => {
           onDelete={del}
           pageSize={50}
           refetch={refetch}
-          paginationType='client'
+          paginationParameters={paginationParameters}
+          paginationType='api'
           maxAccess={access}
         />
       </Grow>

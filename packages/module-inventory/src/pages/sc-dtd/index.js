@@ -19,13 +19,15 @@ const StockCountDocTypeDefaults = () => {
   const { platformLabels } = useContext(ControlContext)
   const { stack } = useWindow()
 
-  async function fetchGridData() {
+  async function fetchGridData(options = {}) {
+    const { _startAt = 0, _pageSize = 50 } = options
+
     const response = await getRequest({
-      extension: SCRepository.DocumentTypeDefaults.qry,
-      parameters: `_filter=&_functionId=${SystemFunction.StockCount}`
+      extension: SCRepository.DocumentTypeDefaults.page,
+      parameters: `_startAt=${_startAt}&_pageSize=${_pageSize}&_filter=&_functionId=${SystemFunction.StockCount}&_params=`
     })
 
-    return response
+    return { ...response, _startAt: _startAt }
   }
 
   const {
@@ -33,11 +35,15 @@ const StockCountDocTypeDefaults = () => {
     labels: _labels,
     invalidate,
     refetch,
-    access
+    access,
+    paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
-    endpointId: SCRepository.DocumentTypeDefaults.qry,
-    datasetId: ResourceIds.StockCountDTD
+    endpointId: SCRepository.DocumentTypeDefaults.page,
+    datasetId: ResourceIds.StockCountDTD,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.StockCount}
+    }
   })
 
   const columns = [
@@ -93,7 +99,8 @@ const StockCountDocTypeDefaults = () => {
           onDelete={del}
           pageSize={50}
           refetch={refetch}
-          paginationType='client'
+          paginationType='api'
+          paginationParameters={paginationParameters}
           maxAccess={access}
         />
       </Grow>

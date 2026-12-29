@@ -132,5 +132,11 @@ export const PayrollRepository = {
     snapshot: service + 'snapshotLP',
     post: service + 'postLP',
     unpost: service + 'unpostLP'
-  }
+  },
+  PayrollFunction: {
+    set: service + 'setFUN',
+    del: service + 'delFUN',
+    get: service + 'getFUN',
+    page: service + 'pageFUN'
+  },
 }

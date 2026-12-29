@@ -561,6 +561,7 @@ export default function ProductionOrderForm({ recordId, window }) {
           Component: ItemSize,
           props: {
             readOnly: isPosted || isClosed,
+            itemDetails: row,
             sizes: row.sizes || [],
             onSave: sizes =>
               formik.setFieldValue(

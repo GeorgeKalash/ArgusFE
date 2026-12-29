@@ -48,11 +48,11 @@ const BarcodeForm = ({ store, labels }) => {
     const { _startAt = 0, _pageSize = 50 } = options
 
     const response = await getRequest({
-      extension: InventoryRepository.Barcode.qry,
+      extension: InventoryRepository.Barcodes.page,
       parameters: `_itemId=${recordId}&_pageSize=${_pageSize}&_startAt=${_startAt}`
     })
 
-    setGridData(response)
+    setGridData({ ...response, _startAt })
 
     return { ...response, _startAt: _startAt }
   }
@@ -78,7 +78,7 @@ const BarcodeForm = ({ store, labels }) => {
   } = useResourceQuery({
     queryFn: fetchGridData,
     enabled: !!recordId,
-    endpointId: InventoryRepository.Barcode.qry,
+    endpointId: InventoryRepository.Barcodes.page,
     datasetId: ResourceIds.Barcodes,
     search: {
       endpointId: InventoryRepository.Barcodes.snapshot,
@@ -104,15 +104,17 @@ const BarcodeForm = ({ store, labels }) => {
         access,
         store,
         msId: store?._msId,
-        onSuccess
+        onSuccess: fetchGridData
       },
       title: _labels.Barcodes
     })
   }
 
   useEffect(() => {
-    setGridData({ list: barcodes || [] })
-  }, [barcodes])
+    if (!recordId) {
+      setGridData({ list: barcodes || [] })
+    }
+  }, [barcodes, recordId])
 
   const del = async obj => {
     await postRequest({
@@ -120,7 +122,7 @@ const BarcodeForm = ({ store, labels }) => {
       record: JSON.stringify(obj)
     })
 
-    onSuccess?.()
+    await refetch()
 
     toast.success(platformLabels.Deleted)
   }
@@ -146,6 +148,7 @@ const BarcodeForm = ({ store, labels }) => {
           onDelete={del}
           deleteConfirmationType={'strict'}
           paginationType='api'
+          pageSize={50}
           paginationParameters={paginationParameters}
           maxAccess={access}
           refetch={refetch}
