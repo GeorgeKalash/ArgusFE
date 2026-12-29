@@ -106,6 +106,7 @@ const PayrollFormulas = () => {
           rowId={['recordId']}
           onEdit={edit}
           onDelete={del}
+          deleteConfirmationType={'strict'}
           refetch={refetch}
           pageSize={50}
           paginationParameters={paginationParameters}
