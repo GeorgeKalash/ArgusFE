@@ -11,23 +11,34 @@ import ResourceComboBox from '@argus/shared-ui/src/components/Shared/ResourceCom
 import { SystemRepository } from '@argus/repositories/src/repositories/SystemRepository'
 import { AccessControlRepository } from '@argus/repositories/src/repositories/AccessControlRepository'
 import Form from '@argus/shared-ui/src/components/Shared/Form'
+import { useError } from '@argus/shared-providers/src/providers/error'
 
 export default function CopyUserForm({ _labels, access }) {
   const { postRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
+  const { stack: stackError } = useError()
+
+  const initialValues = {
+    fromUserId: null,
+    toUserId: null
+  }
 
   const { formik } = useForm({
-    initialValues: {
-      recordId: null,
-      fromUserId: null,
-      toUserId: null
-    },
+    initialValues, 
     maxAccess: access,
     validationSchema: yup.object({
       fromUserId: yup.number().required(),
       toUserId: yup.number().required()
     }),
     onSubmit: async obj => {
+      if (obj.fromUserId == obj.toUserId) {
+        stackError({
+          message: _labels.errorMessage
+        })
+
+        return
+      }
+
       await postRequest({
         extension: AccessControlRepository.Authorization.copy,
         record: JSON.stringify({
@@ -37,7 +48,7 @@ export default function CopyUserForm({ _labels, access }) {
       })
 
       toast.success(platformLabels.Saved)
-      formik.resetForm()
+      formik.resetForm({ values: initialValues })
     }
   })
 
@@ -49,7 +60,7 @@ export default function CopyUserForm({ _labels, access }) {
             <Grid item xs={12}>
               <ResourceComboBox
                 endpointId={SystemRepository.Users.qry}
-                parameters={`_startAt=0&_pageSize=100&_size=50&_sortBy=fullName&_filter=`}
+                parameters={`_startAt=0&_size=1000&_sortBy=fullName&_filter=`}
                 name='fromUserId'
                 label={_labels.fromUser}
                 valueField='recordId'
@@ -66,7 +77,7 @@ export default function CopyUserForm({ _labels, access }) {
             <Grid item xs={12}>
               <ResourceComboBox
                 endpointId={SystemRepository.Users.qry}
-                parameters={`_startAt=0&_pageSize=100&_size=50&_sortBy=fullName&_filter=`}
+                parameters={`_startAt=0&_size=1000&_sortBy=fullName&_filter=`}
                 name='toUserId'
                 label={_labels.toUser}
                 valueField='recordId'
