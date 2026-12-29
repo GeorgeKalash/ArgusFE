@@ -119,5 +119,8 @@ export const AccessControlRepository = {
   },
   Provider: {
     get: service + 'getProviderPack',
+  },
+  Authorization: {
+    copy: service + 'copyUS',
   }
 }
