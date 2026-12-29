@@ -139,4 +139,7 @@ export const PayrollRepository = {
     get: service + 'getFUN',
     page: service + 'pageFUN'
   },
+  FormulaVariables: {
+    qry: service + 'qryFLV'
+  }
 }
