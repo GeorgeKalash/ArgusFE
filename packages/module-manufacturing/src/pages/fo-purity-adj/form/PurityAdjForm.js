@@ -26,7 +26,6 @@ import { formatDateFromApi, formatDateToApi } from '@argus/shared-domain/src/lib
 import { DefaultsContext } from '@argus/shared-providers/src/providers/DefaultsContext'
 import { roundTo } from '@argus/shared-domain/src/lib/numberField-helper'
 import { SystemRepository } from '@argus/repositories/src/repositories/SystemRepository'
-import { ManufacturingRepository } from '@argus/repositories/src/repositories/ManufacturingRepository'
 import { useRecordLock } from '@argus/shared-hooks/src/hooks/useRecordLock'
 import { useComboStore } from '@argus/shared-hooks/src/hooks/useComboStore'
 
