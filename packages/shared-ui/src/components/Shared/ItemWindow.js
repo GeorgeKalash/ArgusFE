@@ -115,7 +115,7 @@ const ItemWindow = ({ obj, window, onSuccess }) => {
         <BarcodeForm labels={labels} setStore={setStore} store={store} />
       </CustomTabPanel>
       <CustomTabPanel index={2} value={activeTab} maxAccess={maxAccess}>
-        <SalesList labels={labels} maxAccess={maxAccess} store={store} formikInitial={formikInitial} />
+        <SalesList labels={labels} maxAccess={maxAccess} store={store} formikInitial={formikInitial} refreshItem={refreshItem} />
       </CustomTabPanel>
       <CustomTabPanel index={3} value={activeTab} maxAccess={maxAccess}>
         <PropertiesForm labels={labels} maxAccess={maxAccess} store={store} />
