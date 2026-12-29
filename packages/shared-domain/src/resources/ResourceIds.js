@@ -698,6 +698,7 @@ export const ResourceIds = {
   WorkCenterWIPItems: 42152,
   MultiCurrencyRV: 31350,
   MultiCurrencyPV: 31351,
+  CopyUser: 23303,
   
   // GL
   GLSalesInvoice: 51604,
