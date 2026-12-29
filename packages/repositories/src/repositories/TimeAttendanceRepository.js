@@ -106,5 +106,11 @@ export const TimeAttendanceRepository = {
   },
   batchCloseTV: {
     batch: service + 'batchCloseTV',
+  },
+  Variable: {
+    page: service + 'pageVAR',
+    get: service + 'getVAR',
+    set: service + 'setVAR',
+    del: service + 'delVAR',
   }
 }
