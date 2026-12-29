@@ -358,9 +358,9 @@ const GridToolbar = ({
                     onClear={clear}
                     onChange={e => {
                       setSearchValue(e.target.value)
-                      if (onSearchChange) onSearchChange(e.target.value)
+                      if (onSearchChange) onSearchChange(e.target.value.trim())
                     }}
-                    onSearch={onSearch}
+                    onSearch={value => onSearch(value?.trim())}
                     search={true}
                     autoFocus={props?.autoFocus}
                   />

@@ -100,7 +100,7 @@ export default function HRDimensionGroupForm({ labels, maxAccess, recordId }) {
   ]
 
   return (
-    <FormShell resourceId={ResourceIds.HRDimensionGroup} form={formik} maxAccess={maxAccess} editMode={editMode} isCleared={false}>
+    <FormShell resourceId={ResourceIds.HRDimensionGroup} form={formik} maxAccess={maxAccess} editMode={editMode}>
       <VertLayout>
         <Fixed>
           <Grid container spacing={2}>

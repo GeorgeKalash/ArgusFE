@@ -29,10 +29,13 @@ const MaterialsWorksheetTab = ({ store }) => {
     labels,
     access
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: ManufacturingRepository.WorksheetMaterials.qry,
     datasetId: ResourceIds.IssueOfMaterials,
-    enabled: Boolean(recordId)
+    enabled: Boolean(recordId),
+    filter: {
+      filterFn: fetchGridData,
+      default: { worksheetId: recordId }
+    }
   })
 
   const columns = [

@@ -12,6 +12,7 @@ import MaterialsTab from '@argus/shared-ui/src/components/Shared/JobOrderPages/M
 import SizesTab from '@argus/shared-ui/src/components/Shared/JobOrderPages/SizesTab'
 import WorkCenterTab from '@argus/shared-ui/src/components/Shared/JobOrderPages/WorkCenterTab'
 import ItemTab from '@argus/shared-ui/src/components/Shared/JobOrderPages/ItemTab'
+import TransfersTab from '@argus/shared-ui/src/components/Shared/JobOrderPages/TransfersTab'
 
 const JobOrderWindow = ({ recordId, jobReference, invalidate, window }) => {
   const [activeTab, setActiveTab] = useState(0)
@@ -40,7 +41,8 @@ const JobOrderWindow = ({ recordId, jobReference, invalidate, window }) => {
     { label: labels.materials, disabled: !store.recordId },
     { label: labels.size, disabled: !store.recordId },
     { label: labels.workCenter, disabled: !store.recordId },
-    { label: labels.item, disabled: !store.recordId }
+    { label: labels.item, disabled: !store.recordId },
+    { label: labels.transfers, disabled: !store.recordId }
   ]
 
   return (
@@ -86,6 +88,9 @@ const JobOrderWindow = ({ recordId, jobReference, invalidate, window }) => {
       </CustomTabPanel>
       <CustomTabPanel index={7} value={activeTab} maxAccess={access}>
         <ItemTab store={store} labels={labels} maxAccess={access} />
+      </CustomTabPanel>
+      <CustomTabPanel index={8} value={activeTab} maxAccess={access}>
+        <TransfersTab store={store} labels={labels} maxAccess={access} />
       </CustomTabPanel>
     </>
   )

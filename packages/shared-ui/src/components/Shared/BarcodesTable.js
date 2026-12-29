@@ -45,6 +45,18 @@ export default function BarcodesTable({ onSelect, window, initialSearch = '', on
       flex: 1 
     },
     { 
+      field: 'onhand', 
+      headerName: labels.onhand, 
+      flex: 1,
+      type: 'number'
+    },
+    { 
+      field: 'unitPrice', 
+      headerName: labels.unitPrice, 
+      flex: 1,
+      type: 'number'
+    },
+    { 
       field: 'defaultQty', 
       headerName: labels.defaultQty, 
       flex: 1,
@@ -52,7 +64,7 @@ export default function BarcodesTable({ onSelect, window, initialSearch = '', on
     },
     {
       field: 'scaleDescription', 
-      headerName: labels.scaleDescription, 
+      headerName: labels.saleDescription, 
       flex: 1
     },
     {
@@ -130,5 +142,5 @@ export default function BarcodesTable({ onSelect, window, initialSearch = '', on
   )
 }
 
-BarcodesTable.width = 900
+BarcodesTable.width = 1000
 BarcodesTable.height = 600

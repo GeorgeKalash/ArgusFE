@@ -30,8 +30,7 @@ export default function RVDocTypeDefaultsForm({ labels, maxAccess, recordId }) {
     maxAccess,
     validateOnChange: true,
     validationSchema: yup.object({
-      dtId: yup.string().required(),
-      cashAccountId: yup.number().required()
+      dtId: yup.string().required()
     }),
     onSubmit: async obj => {
       await postRequest({
@@ -93,7 +92,6 @@ export default function RVDocTypeDefaultsForm({ labels, maxAccess, recordId }) {
               <ResourceComboBox
                 endpointId={CashBankRepository.CashAccount.qry}
                 parameters={`_type=0`}
-                required
                 name='cashAccountId'
                 label={labels.cashAccount}
                 valueField='recordId'

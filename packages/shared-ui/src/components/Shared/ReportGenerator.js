@@ -23,13 +23,15 @@ const ReportGenerator = ({
 }) => {
   const { postRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
-  const { exportFormat } = useContext(DefaultsContext)
+  const { exportFormat, systemDefaults } = useContext(DefaultsContext)
   const { stack } = useWindow()
   const [formatIndex, setFormatIndex] = useState(0)
   const [report, setReport] = useState({
     selectedFormat: '',
     selectedReport: ''
   })
+
+  const dxServerUrl = systemDefaults?.list?.find(({ key }) => key === 'dxServerUrl')?.value
 
   const getExportFormats = async () => {
     if (!exportFormat.length) return
@@ -82,6 +84,7 @@ const ReportGenerator = ({
     const result = await generateReport({
       postRequest,
       resourceId,
+      dxServerUrl,
       selectedReport: report.selectedReport,
       selectedFormat: report.selectedFormat.key,
       functionId: form?.values?.functionId || null,

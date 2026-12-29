@@ -38,9 +38,12 @@ const WSDTD = () => {
     access,
     paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
     endpointId: ManufacturingRepository.DocumentTypeDefault.page,
-    datasetId: ResourceIds.WorksheetDTD
+    datasetId: ResourceIds.WorksheetDTD,
+    filter: {
+      filterFn: fetchGridData,
+      default: { functionId: SystemFunction.Worksheet}
+    }
   })
 
   const columns = [
@@ -58,6 +61,12 @@ const WSDTD = () => {
       field: 'workCenterName',
       headerName: labels.workCenterName,
       flex: 1
+    },
+    {
+      field: 'applyWIPItemConversion',
+      headerName: labels.applyWIPItemConversion,
+      flex: 1,
+      type: 'checkbox'
     }
   ]
 

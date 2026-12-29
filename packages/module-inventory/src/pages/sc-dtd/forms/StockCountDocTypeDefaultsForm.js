@@ -21,7 +21,7 @@ export default function StockCountDocumentTypeDefaultForm({ labels, maxAccess, r
   const { platformLabels } = useContext(ControlContext)
 
   const invalidate = useInvalidate({
-    endpointId: SCRepository.DocumentTypeDefaults.qry
+    endpointId: SCRepository.DocumentTypeDefaults.page
   })
 
   const { formik } = useForm({

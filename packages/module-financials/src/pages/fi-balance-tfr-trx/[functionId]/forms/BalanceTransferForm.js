@@ -28,8 +28,9 @@ import { useWindow } from '@argus/shared-providers/src/providers/windows'
 import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
 import { DefaultsContext } from '@argus/shared-providers/src/providers/DefaultsContext'
 import { roundTo } from '@argus/shared-domain/src/lib/numberField-helper'
-
+import { SystemFunction } from '@argus/shared-domain/src/resources/SystemFunction'
 import { useRecordLock } from '@argus/shared-hooks/src/hooks/useRecordLock'
+
 export default function BalanceTransferForm({
   labels,
   access,
@@ -54,8 +55,15 @@ export default function BalanceTransferForm({
     enabled: !recordId
   })
 
+  const repositories = {
+    [SystemFunction.BalanceTransferPurchase]: FinancialRepository.BalanceTransferPurchases,
+    [SystemFunction.BalanceTransferSales]: FinancialRepository.BalanceTransferSales
+  };
+
+  const getEndpoint = (functionId) => repositories[Number(functionId)] ?? null;
+
   const defaultCurrency = systemDefaults?.list?.find(({ key }) => key === 'baseCurrencyId')?.value
-  const defaultPlant = userDefaults?.list?.find(({ key }) => key === 'plantId')?.value
+  const defaultPlant = parseInt(userDefaults?.list?.find(({ key }) => key === 'plantId')?.value)
 
   const { formik } = useForm({
     behavior: { key: 'dtId', value: documentType?.dtId, fieldBehavior: documentType?.reference },
@@ -64,7 +72,7 @@ export default function BalanceTransferForm({
       dtId: null,
       reference: '',
       date: new Date(),
-      plantId: parseInt(defaultPlant),
+      plantId: defaultPlant,
       spId: null,
       fromAccountId: null,
       fromCurrencyId: null,
@@ -95,10 +103,7 @@ export default function BalanceTransferForm({
       const { fromAccountName, fromAccountRef, templateId, ...rest } = obj
 
       const response = await postRequest({
-        extension:
-          resourceId === ResourceIds.BalanceTransferPurchase
-            ? FinancialRepository.BalanceTransferPurchases.set
-            : FinancialRepository.BalanceTransferSales.set,
+        extension: getEndpoint(functionId).set,
         record: JSON.stringify({ ...rest, date: formatDateToApi(rest.date), toAccountId: rest.fromAccountId })
       })
 
@@ -157,7 +162,7 @@ export default function BalanceTransferForm({
 
   const onUnpost = async () => {
     await postRequest({
-      extension: FinancialRepository.BalanceTransfer.unpost,
+      extension: getEndpoint(functionId).unpost,
       record: JSON.stringify({ ...rest, date: formatDateToApi(rest.date), toAccountId: rest.fromAccountId })
     })
 
@@ -257,6 +262,25 @@ export default function BalanceTransferForm({
     formik.setFieldValue('toBaseAmount', roundTo(updatedRateRowTo?.baseAmount) || 0)
   }
 
+  const onChangeDT = async dtId => {
+    if (dtId) {
+      const res = await getRequest({
+        extension: FinancialRepository.FIDocTypeDefaults.get,
+        parameters: `_dtId=${dtId}`
+      })
+
+      formik.setFieldValue('plantId', res?.record?.plantId || defaultPlant || null)
+      formik.setFieldValue('spId', res?.record?.spId || null)
+      formik.setFieldValue('fromCurrencyId', res?.record?.currencyId || null)
+
+      await onSelectionChange('from', res?.record?.currencyId, formik.values.date, formik.values.fromAmount)
+    }
+  }
+
+  useEffect(() => {
+    if (!recordId && formik.values?.dtId) onChangeDT(formik.values?.dtId)
+  }, [formik.values?.dtId])
+
   return (
     <FormShell
       resourceId={resourceId}
@@ -288,9 +312,10 @@ export default function BalanceTransferForm({
                     displayField={['reference', 'name']}
                     values={formik.values}
                     maxAccess={!editMode && maxAccess}
-                    onChange={(event, newValue) => {
-                      formik.setFieldValue('dtId', newValue?.recordId)
+                    onChange={(_, newValue) => {
                       changeDT(newValue)
+
+                      formik.setFieldValue('dtId', newValue?.recordId || null)
                     }}
                     error={formik.touched.dtId && Boolean(formik.errors.dtId)}
                   />

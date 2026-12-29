@@ -31,7 +31,7 @@ const PriceGroups = () => {
 
   const {
     query: { data },
-    labels: _labels,
+    labels,
     invalidate,
     paginationParameters,
     refetch,
@@ -45,23 +45,31 @@ const PriceGroups = () => {
   const columns = [
     {
       field: 'reference',
-      headerName: _labels.reference,
+      headerName: labels.reference,
       flex: 1
     },
     {
       field: 'name',
-      headerName: _labels.name,
+      headerName: labels.name,
       flex: 1
+    },
+    {
+      field: 'unitPrice',
+      headerName: labels.unitPrice,
+      flex: 1,
+      type: 'number',
     },
     {
       field: 'minUnitPrice',
-      headerName: _labels.minUnitPrice,
-      flex: 1
+      headerName: labels.minUnitPrice,
+      flex: 1,
+      type: 'number',
     },
     {
       field: 'maxUnitPrice',
-      headerName: _labels.maxUnitPrice,
-      flex: 1
+      headerName: labels.maxUnitPrice,
+      flex: 1,
+      type: 'number',
     }
   ]
 
@@ -82,13 +90,13 @@ const PriceGroups = () => {
     stack({
       Component: PriceGroupsForm,
       props: {
-        labels: _labels,
-        recordId: recordId,
+        labels,
+        recordId,
         maxAccess: access
       },
       width: 600,
       height: 450,
-      title: _labels.priceGroups
+      title: labels.priceGroups
     })
   }
 
@@ -103,6 +111,7 @@ const PriceGroups = () => {
       </Fixed>
       <Grow>
         <Table
+          name='table'
           columns={columns}
           gridData={data}
           rowId={['recordId']}

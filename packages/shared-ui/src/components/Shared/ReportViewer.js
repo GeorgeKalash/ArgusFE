@@ -13,13 +13,15 @@ import CustomComboBox from '@argus/shared-ui/src/components/Inputs/CustomComboBo
 
 const ReportViewer = ({ resourceId }) => {
   const { getRequest, postRequest } = useContext(RequestsContext)
-  const { exportFormat } = useContext(DefaultsContext)
+  const { exportFormat, systemDefaults } = useContext(DefaultsContext)
   const [reportStore, setReportStore] = useState([])
   const [defaultLayoutId, setDefaultLayoutId] = useState(null)
   const [report, setReport] = useState({ selectedFormat: '', selectedReport: '' })
   const [pdf, setPDF] = useState(null)
   const [formatIndex, setFormatIndex] = useState(0)
   const { width } = useWindowDimensions()
+
+  const dxServerUrl = systemDefaults?.list?.find(({ key }) => key === 'dxServerUrl')?.value
 
   const getExportFormats = async () => {
     if (!exportFormat.length) return
@@ -83,6 +85,7 @@ const ReportViewer = ({ resourceId }) => {
       paramsDict: paramsDict,
       params: rpbParams,
       resourceId,
+      dxServerUrl,
       selectedReport: report.selectedReport,
       selectedFormat: report.selectedFormat.key
     })
@@ -115,7 +118,7 @@ const ReportViewer = ({ resourceId }) => {
           reportName={report.selectedReport?.parameters}
           disableActionsPadding
           leftSection={
-            <Grid container spacing={2} alignItems='end' wrap='nowrap'>
+            <Grid container spacing={2} alignItems='end' wrap='nowrap'  sx={{ width: 380, maxWidth: '100%' }}>
               <Grid item xs>
                 <CustomComboBox
                   store={reportStore}

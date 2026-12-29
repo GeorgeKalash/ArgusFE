@@ -96,6 +96,20 @@ export default function RoutingTab({ labels, maxAccess, store, refetchRouting, s
       }
     },
     {
+      component: 'date',
+      name: 'dateIn',
+      label: labels.dateIn,
+      flex: 2,
+      props: { format: 'dd/MM/yyyy HH:mm', disabled: true }
+    },
+    {
+      component: 'date',
+      name: 'dateOut',
+      label: labels.dateOut,
+      flex: 2,
+      props: { format: 'dd/MM/yyyy HH:mm', disabled: true }
+    },
+    {
       component: 'resourcelookup',
       label: labels.wcRef,
       name: 'workCenterRef',

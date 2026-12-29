@@ -434,6 +434,13 @@ export const getButtons = platformLabels => [
     main: false
   },
   {
+    key: 'ImportCSV',
+    label: platformLabels.ImportCsv,
+    color: '#4eb558',
+    image: 'import.png',
+    main: false
+  },
+  {
     key: 'ImportAll',
     label: platformLabels.importAll,
     color: '#000',
@@ -593,6 +600,20 @@ export const getButtons = platformLabels => [
     key: 'GenerateJob',
     label: platformLabels.Generate,
     color: '#D3D3D3',
+    image: 'generate2.png',
+    main: false
+  },
+  {
+    key: 'GenerateRM',
+    label: platformLabels.generateRM,
+    color: '#D3D3D3',
+    image: 'generate2.png',
+    main: false
+  },
+  {
+    key: 'WorkCenterLoad',
+    label: platformLabels.workCenterLoad,
+    color: '#0a6c96',
     image: 'generate2.png',
     main: false
   },
@@ -765,5 +786,25 @@ export const getButtons = platformLabels => [
     image: 'file.png',
     main: false
   },
-  
+  {
+    key: 'assignBatch',
+    label: platformLabels.AssignBatch,
+    color: '#4eb558',
+    image: 'apply.png',
+    main: false
+  },
+  {
+    key: 'unassignBatch',
+    label: platformLabels.UnassignBatch,
+    color: '#A02F13',
+    image: 'cancelWhite.png',
+    main: false
+  },
+  {
+    key: 'Variety',
+    label: platformLabels.Variety,
+    color: '#231f20',
+    image: 'popup-window.png',
+    main: false
+  }
 ]

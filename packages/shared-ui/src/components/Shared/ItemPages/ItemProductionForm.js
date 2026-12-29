@@ -21,7 +21,7 @@ import { SCRepository } from '@argus/repositories/src/repositories/SCRepository'
 
 export default function ItemProductionForm({ labels, editMode, maxAccess, store }) {
   const { getRequest, postRequest } = useContext(RequestsContext)
-  const { recordId, productionLevel, itemProduction, itemRawMaterials } = store
+  const { recordId, itemProduction, itemRawMaterials } = store
   const { platformLabels } = useContext(ControlContext)
 
   const conditions = {
@@ -51,7 +51,6 @@ export default function ItemProductionForm({ labels, editMode, maxAccess, store 
         cgId: null,
         rmcId: null,
         bomId: null,
-        wipItemId: null,
         wipItemSku: '',
         wipItemName: '',
         routingId: null,
@@ -498,30 +497,6 @@ export default function ItemProductionForm({ labels, editMode, maxAccess, store 
                 onChange={(_, newValue) => {
                   formik.setFieldValue('header.bomId', newValue?.recordId || null)
                 }}
-              />
-            </Grid>
-            <Grid item xs={6}>
-              <ResourceLookup
-                endpointId={InventoryRepository.Item.snapshot3}
-                parameters={{
-                  _productionLevel: 4
-                }}
-                name='header.wipItemId'
-                label={labels.wipItem}
-                valueField='sku'
-                displayField='name'
-                valueShow='wipItemSku'
-                secondValueShow='wipItemName'
-                form={formik}
-                formObject={formik.values.header}
-                readOnly={productionLevel == 4}
-                onChange={(_, newValue) => {
-                  formik.setFieldValue('header.wipItemSku', newValue?.sku || '')
-                  formik.setFieldValue('header.wipItemName', newValue?.name || '')
-                  formik.setFieldValue('header.wipItemId', newValue?.recordId || null)
-                }}
-                errorCheck={'header.wipItemId'}
-                maxAccess={maxAccess}
               />
             </Grid>
           </Grid>

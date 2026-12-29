@@ -60,5 +60,11 @@ export const commonResourceIds = [
   ResourceIds.InventoryTransaction,
   ResourceIds.PRItemSize,
   ResourceIds.BarcodesTable,
-  ResourceIds.Items
+  ResourceIds.Items,
+  ResourceIds.PVECostCenters,
+  ResourceIds.POECostCenters,
+  ResourceIds.ItemSellingHistory,
+  ResourceIds.ProductionVariety,
+  ResourceIds.MultiCurrencyPV,
+  ResourceIds.MultiCurrencyRV,
 ]

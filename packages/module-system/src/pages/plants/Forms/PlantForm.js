@@ -16,6 +16,7 @@ import CustomTextArea from '@argus/shared-ui/src/components/Inputs/CustomTextAre
 import CustomCheckBox from '@argus/shared-ui/src/components/Inputs/CustomCheckBox'
 import { VertLayout } from '@argus/shared-ui/src/components/Layouts/VertLayout'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
+import { DataSets } from '@argus/shared-domain/src/resources/DataSets'
 
 const PlantForm = ({ _labels, maxAccess, store, setStore, editMode }) => {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -42,6 +43,7 @@ const PlantForm = ({ _labels, maxAccess, store, setStore, editMode }) => {
       groupId: null,
       groupName: null,
       segmentName: null,
+      type: null,
       flName: '',
       locationUrl: '',
       isInactive: false
@@ -208,6 +210,21 @@ const PlantForm = ({ _labels, maxAccess, store, setStore, editMode }) => {
                 onChange={formik.handleChange}
                 onClear={() => formik.setFieldValue('flName', '')}
                 error={formik.touched.flName && Boolean(formik.errors.flName)}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <ResourceComboBox
+                datasetId={DataSets.PLANTS_TYPE}
+                name='type'
+                label={_labels.type}
+                valueField='key'
+                displayField='value'
+                values={formik.values}
+                maxAccess={maxAccess}
+                onChange={(_, newValue) => {
+                  formik.setFieldValue('type', newValue?.key || null)
+                }}
+                error={formik.touched.type && Boolean(formik.errors.type)}
               />
             </Grid>
             <Grid item xs={12}>

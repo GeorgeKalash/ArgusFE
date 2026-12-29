@@ -43,6 +43,7 @@ const ProfileForm = ({ labels, maxAccess, setStore, store, imageUploadRef, getDa
       phone: '',
       civilStatus: null,
       otpId: null,
+      payrollNotification: null,
       birthDate: null,
       lastName: '',
       religion: null,
@@ -526,6 +527,22 @@ const ProfileForm = ({ labels, maxAccess, setStore, store, imageUploadRef, getDa
                     required={formik.values.isConfidential}
                     readOnly={!formik.values.isConfidential || !formik.values.isActive}
                     error={formik.touched.sgId && Boolean(formik.errors.sgId)}
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <ResourceComboBox
+                    name='payrollNotification'
+                    label={labels.notificationStatus}
+                    datasetId={DataSets.PAYROLL_NOTIFICATION_STATUS}
+                    values={formik.values}
+                    valueField='key'
+                    displayField='value'
+                    readOnly={!formik.values.isActive}
+                    onChange={(_, newValue) => {
+                      formik.setFieldValue('payrollNotification', newValue?.key || null)
+                    }}
+                    error={formik.touched.payrollNotification && Boolean(formik.errors.payrollNotification)}
+                    maxAccess={maxAccess}
                   />
                 </Grid>
               </Grid>

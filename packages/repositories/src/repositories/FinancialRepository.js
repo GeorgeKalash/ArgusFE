@@ -165,7 +165,7 @@ export const FinancialRepository = {
     del: service + 'delPV',
     post: service + 'postPV',
     cancel: service + 'cancelPV',
-    snapshot: service + 'snapshotPV',
+    snapshot: service + 'snapshotPV3',
     unpost: service + 'unpostPV',
     verify: service + 'verifyPV',
     snapshot2: service + 'snapshotPV2'
@@ -246,10 +246,12 @@ export const FinancialRepository = {
     snapshot: service + 'snapshotTFR'
   },
   BalanceTransferSales: {
-    set: service + 'setTFS'
+    set: service + 'setTFS',
+    unpost: service + 'unpostTFS'
   },
   BalanceTransferPurchases: {
-    set: service + 'setTFP'
+    set: service + 'setTFP',
+    unpost: service + 'unpostTFP'
   },
   PaymentReasons: {
     qry: service + 'qryPR',
@@ -277,7 +279,7 @@ export const FinancialRepository = {
     set2: service + 'set2PO',
     page2: service + 'page2PO',
     page3: service + 'page3PO',
-    snapshot: service + 'snapshotPO',
+    snapshot3: service + 'snapshot3PO',
     snapshot2: service + 'snapshot2PO',
     cancel: service + 'cancelPO',
     close: service + 'closePO',
@@ -312,5 +314,26 @@ export const FinancialRepository = {
     snapshot: service + 'snapshotCLHO',
     close: service + 'closeCLHO',
     reopen: service + 'reopenCLHO'
+  },
+  MultiCurrencyVoucher: {
+    pack: service + 'getPackMCV'
+  },
+  MultiCurrencyReceiptVoucher: {
+    snapshot: service + 'snapshotMCRV',
+    page: service + 'pageMCRV',
+    get2: service + 'get2MCRV',
+    set2: service + 'set2MCRV',
+    del: service + 'delMCRV',
+    post: service + 'postMCRV',
+    unpost: service + 'unpostMCRV'
+  },
+  MultiCurrencyPaymentVoucher: {
+    snapshot: service + 'snapshotMCPV',
+    page: service + 'pageMCPV',
+    get2: service + 'get2MCPV',
+    set2: service + 'set2MCPV',
+    del: service + 'delMCPV',
+    post: service + 'postMCPV',
+    unpost: service + 'unpostMCPV'
   },
 }

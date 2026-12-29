@@ -46,7 +46,6 @@ const Financial = () => {
   } = useResourceQuery({
     endpointId: FinancialRepository.FIDocTypeDefaults.page,
     datasetId: ResourceIds.FIDocTypeDefaults,
-
     filter: {
       filterFn: fetchGridData,
       default: { functionId }

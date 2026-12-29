@@ -160,7 +160,7 @@ export default function FOMetalTrx() {
         access,
         getResourceId
       },
-      width: 1100,
+      width: 1200,
       height: 730,
       title: getcorrectLabel(parseInt(functionId))
     })

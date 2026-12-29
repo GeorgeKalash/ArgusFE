@@ -142,6 +142,7 @@ export const ManufacturingRepository = {
     qry2: service + 'qryJOB2',
     qry4: service + 'qryJOB4',
     set: service + 'setJOB',
+    edit: service + 'editJOB',
     get: service + 'getJOB',
     get2: service + 'get2JOB',
     del: service + 'delJOB',
@@ -193,6 +194,9 @@ export const ManufacturingRepository = {
     set: service + 'setRMC',
     del: service + 'delRMC',
     page: service + 'pageRMC'
+  },
+  RawMaterial: {
+    generate: service + 'genRM',
   },
   WorksheetMaterials: {
     qry: service + 'qryIMA',
@@ -512,6 +516,9 @@ export const ManufacturingRepository = {
     post: service + 'postPRS',
     setPRSummary: service + 'setPRSummary'
   },
+  ProductionSummaryDetails: {
+    qry: service + 'qryPRSD',
+  },
   ProductionRequestItems: {
     import: service + 'importPRI',
   },
@@ -526,6 +533,10 @@ export const ManufacturingRepository = {
     preview: service + 'previewPR',
     preview2: service + 'previewPR2',
   },
+  OpenPORawMaterial: {
+    qry: service + 'qryOPORM',
+    set2: service + 'set2OPORM'
+  },
   WorkCenterGroups: {
     get: service + 'getWCG',
     set: service + 'setWCG',
@@ -533,6 +544,9 @@ export const ManufacturingRepository = {
     page: service + 'pageWCG',
     qry: service + 'qryWCG',
     snapshot: service + 'snapshotWCG'
+  },
+  WorkCenterLoad:{
+    qry: service + 'qryWCL',
   },
   ProductionClassGroups: {
     get: service + 'getPCG',
@@ -553,5 +567,28 @@ export const ManufacturingRepository = {
   WorkCenterWorkForce: {
     set2: service + 'set2WCWF',
     qry: service + 'qryWCWF',
-  }
+  },
+  RawMaterialUsageRow: {
+    qry: service + 'qryRMU'
+  },
+  RawMaterialReplacement: {
+    qry: service + 'qryRPA'
+  },
+  ProductionBatch: {
+    page: service + 'pageBAT',
+    get: service + 'getBAT',
+    set: service + 'setBAT',
+    del: service + 'delBAT',
+    qry: service + 'qryBAT',
+    variety: service + 'varietyBAT',
+    assign: service + 'assignBAT'
+  },
+  RawMaterialSite: {
+    qry: service + 'qryRMS',
+    set2: service + 'set2RMS'
+  },
+  WorkCenterWIPItem: {
+    qry: service + 'qryWCWIP',
+    set2: service + 'set2WCWIP'
+  },
 }

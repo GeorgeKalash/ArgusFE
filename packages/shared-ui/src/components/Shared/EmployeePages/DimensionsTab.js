@@ -78,7 +78,7 @@ export default function DimensionsTab({ labels, maxAccess, store, isActive }) {
 
   useEffect(() => {
     ;(async function () {
-      if (!employeeDmgId) return
+      if (!employeeDmgId || !recordId) return
 
       const res = await getRequest({
         extension: EmployeeRepository.Dimensions.packEM,
@@ -104,7 +104,7 @@ export default function DimensionsTab({ labels, maxAccess, store, isActive }) {
         ...newDimensionValues
       }))
     })()
-  }, [])
+  }, [recordId])
 
   return (
     <Form onSave={formik.handleSubmit} maxAccess={maxAccess} actions={actions} disabledSubmit={!isActive}>

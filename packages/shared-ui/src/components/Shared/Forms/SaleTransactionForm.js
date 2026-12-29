@@ -70,6 +70,7 @@ import FIReceiptVoucherForm from './FIReceiptVoucherForm'
 import { useStackValueLink } from '@argus/shared-hooks/src/hooks/useStackValueLink'
 import { useRecordLock } from '@argus/shared-hooks/src/hooks/useRecordLock'
 import BarcodesTable from '@argus/shared-ui/src/components/Shared/BarcodesTable'
+import ItemSellingHistory from '@argus/shared-ui/src/components/Shared/ItemSellingHistory'
 import { SystemRepository } from '@argus/repositories/src/repositories/SystemRepository'
 import { useComboStore } from '@argus/shared-hooks/src/hooks/useComboStore'
 
@@ -202,6 +203,7 @@ export default function SaleTransactionForm({
         billAddressId: null,
         billAddress: '',
         maxDiscount: '',
+        vatNumber: '',
         currentDiscount: 0,
         exRate: 1,
         rateCalcMethod: 1,
@@ -452,7 +454,7 @@ export default function SaleTransactionForm({
     })
   }
 
-  async function handleBarcode(update, newRow) {
+  async function handleBarcode(update, newRow, selectedMuId, saleDescription) {
     if (!newRow?.barcode) return
 
     const ItemConvertPrice = await getItemConvertPrice2(newRow)
@@ -467,12 +469,22 @@ export default function SaleTransactionForm({
     const itemInfo = await getItem(ItemConvertPrice?.itemId)
     getFilteredMU(itemInfo?.itemId, itemInfo?.msId)
 
-    const defaultMu = measurements?.filter(item => item.recordId === itemInfo?.defSaleMUId)?.[0]
+    const muId = selectedMuId ?? ItemConvertPrice?.muId ?? itemInfo?.defSaleMUId
+    const defaultMu = measurements?.find(item => item.recordId === muId)
 
-    await barcodeSkuSelection(update, newRow, ItemConvertPrice, itemPhysProp, itemInfo, true, defaultMu)
+    await barcodeSkuSelection(
+      update,
+      newRow,
+      ItemConvertPrice,
+      itemPhysProp,
+      itemInfo,
+      true,
+      defaultMu,
+      saleDescription
+    )
   }
 
-  async function barcodeSkuSelection(update, newRow, ItemConvertPrice, itemPhysProp, itemInfo, setItemInfo, defaultMu) {
+  async function barcodeSkuSelection(update, newRow, ItemConvertPrice, itemPhysProp, itemInfo, setItemInfo, defaultMu, saleDescription) {
     let result = {}
     const weight = itemPhysProp?.weight || 0
     const metalPurity = itemPhysProp?.metalPurity ?? 0
@@ -502,6 +514,8 @@ export default function SaleTransactionForm({
 
     if (parseFloat(unitPrice) < parseFloat(minPrice)) {
       ShowMinPriceValueErrorMessage(minPrice, unitPrice)
+    } else if (setItemInfo && !(parseFloat(unitPrice) > 0)) {
+      stackError({ message: labels.itemNotPriced })
     }
 
     if (setItemInfo) {
@@ -509,7 +523,7 @@ export default function SaleTransactionForm({
         ...result,
         sku: ItemConvertPrice?.sku,
         barcode: ItemConvertPrice?.barcode || newRow?.barcode || '',
-        itemName: ItemConvertPrice?.itemName,
+        itemName: saleDescription || ItemConvertPrice?.itemName,
         itemId: ItemConvertPrice?.itemId,
         trackBy: itemInfo?.trackBy
       }
@@ -667,10 +681,12 @@ export default function SaleTransactionForm({
                 return
               }
 
-              handleBarcode(changes => updateRow({ id: row.id, changes, focusField: 'qty' }), {
-                ...row,
-                barcode: selected.barcode
-              })
+              handleBarcode(
+                changes => updateRow({ id: row.id, changes, focusField: 'qty' }),
+                { ...row, barcode: selected.barcode },
+                selected.muId,
+                selected.scaleDescription
+              )
             }
           }
         })
@@ -757,7 +773,6 @@ export default function SaleTransactionForm({
       flex: 3,
       props: {
         endpointId: InventoryRepository.Category.qry,
-        parameters: `_pagesize=100&_startAt=0&_name=`,
         displayField: 'name',
         valueField: 'recordId',
         mapping: [
@@ -966,6 +981,28 @@ export default function SaleTransactionForm({
       component: 'numberfield',
       label: labels.priceWithVAT,
       name: 'priceWithVAT'
+    },
+    {
+      component: 'button',
+      name: 'sellingHistory',
+      props: {
+        imgSrc: '/images/buttonsIcons/popup-black.png',
+        onCondition: row => {
+          return {
+            disabled: !row?.itemId
+          }
+        }
+      },
+      label: labels.itemSellingHistory,
+      onClick: (e, row) => {
+        stack({
+          Component: ItemSellingHistory,
+          props: {
+            itemId: row?.itemId,
+            clientId: formik?.values?.header?.clientId
+          }
+        })
+      }
     },
     {
       component: 'numberfield',
@@ -1458,9 +1495,11 @@ export default function SaleTransactionForm({
   async function fillClientData(clientObject) {
     const clientId = clientObject?.recordId
     if (!clientId) {
+      formik.setFieldValue('header.contactId', null)
       formik.setFieldValue('header.clientId', null)
       formik.setFieldValue('header.clientName', null)
       formik.setFieldValue('header.clientRef', null)
+      formik.setFieldValue('header.vatNumber', '')
 
       return
     }
@@ -1495,7 +1534,9 @@ export default function SaleTransactionForm({
         billAddress: res?.address,
         creditLimit: accountLimit?.limit ?? 0,
         accountId: clientObject?.accountId,
-        balance: res?.accountBalance?.balance
+        balance: res?.accountBalance?.balance,
+        contactId: null,
+        vatNumber: clientObject?.vatNumber || ''
       }
     })
 
@@ -1624,14 +1665,18 @@ export default function SaleTransactionForm({
         }))
       : null
 
-    const vatCalcRow = getVatCalc({
+    const calculatedRow = {
       priceType: itemPriceRow?.priceType,
-      basePrice: itemPriceRow?.basePrice,
-      unitPrice: itemPriceRow?.unitPrice,
-      qty: itemPriceRow?.qty,
-      weight: itemPriceRow?.weight,
-      extendedPrice: itemPriceRow?.extendedPrice,
-      baseLaborPrice: itemPriceRow?.baseLaborPrice,
+      basePrice: itemPriceRow?.basePrice || 0,
+      unitPrice: itemPriceRow?.unitPrice || 0,
+      qty: itemPriceRow?.qty || 0,
+      weight: itemPriceRow?.weight || 0,
+      extendedPrice: itemPriceRow?.extendedPrice || 0,
+      baseLaborPrice: itemPriceRow?.baseLaborPrice || 0
+    }
+
+    const vatCalcRow = getVatCalc({
+      ...calculatedRow,
       vatAmount: itemPriceRow?.vatAmount || 0,
       tdPct: formik?.values?.header?.tdPct || 0,
       taxDetails
@@ -1653,8 +1698,8 @@ export default function SaleTransactionForm({
       totalWeightPerG: itemPriceRow?.totalWeightPerG ? roundTo(itemPriceRow.totalWeightPerG) : 0,
       mdAmount: itemPriceRow?.mdAmount ? itemPriceRow.mdAmount : 0,
       vatAmount: vatCalcRow?.vatAmount ? vatCalcRow.vatAmount : 0,
-      priceWithVAT: calculatePrice(newRow, newRow?.taxDetails?.[0], DIRTYFIELD_BASE_PRICE),
-      taxDetails: buildCalculatedTaxDetails(newRow, taxDetails)
+      priceWithVAT: calculatePrice(newRow, taxDetails?.[0], DIRTYFIELD_BASE_PRICE),
+      taxDetails: buildCalculatedTaxDetails({ ...calculatedRow, vatAmount: vatCalcRow?.vatAmount || 0 }, taxDetails)
     }
 
     return iconClicked ? { changes: commonData } : commonData
@@ -1953,7 +1998,7 @@ export default function SaleTransactionForm({
   useEffect(() => {
     formik.setFieldValue('header.qty', roundTo(totalQty))
     formik.setFieldValue('header.weight', roundTo(totalWeight, 3))
-    formik.setFieldValue('header.volume', roundTo(totalVolume, 3))
+    formik.setFieldValue('header.volume', roundTo(totalVolume, 5))
     formik.setFieldValue('header.amount', roundTo(amount))
 
     const updatedRateRow = getRate({
@@ -2402,6 +2447,19 @@ export default function SaleTransactionForm({
                 error={formik?.touched?.header?.contactId && Boolean(formik?.errors?.header?.contactId)}
               />
             </Grid>
+            <Grid item xs={2}>
+              <CustomTextField
+                name='header.vatNumber'
+                label={labels.vatNo}
+                maxLength={30}
+                value={formik.values.header.vatNumber}
+                readOnly={isPosted}
+                maxAccess={maxAccess}
+                onChange={formik.handleChange}
+                onClear={() => formik.setFieldValue('header.vatNumber', '')}
+                error={formik?.touched?.header?.vatNumber && Boolean(formik?.errors?.header?.vatNumber)}
+              />
+            </Grid>
             <Grid item xs={3}>
               {metalPriceVisibility && (
                 <CustomNumberField
@@ -2500,7 +2558,7 @@ export default function SaleTransactionForm({
                     maxAccess={maxAccess}
                     label={labels.totVolume}
                     value={totalVolume}
-                    decimalScale={3}
+                    decimalScale={5}
                     readOnly
                   />
                 </Grid>
@@ -2639,4 +2697,3 @@ export default function SaleTransactionForm({
 }
 SaleTransactionForm.width = 1330
 SaleTransactionForm.height = 720
-

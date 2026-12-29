@@ -22,12 +22,11 @@ export default function HRDimensionsForm({ labels, maxAccess, id }) {
     endpointId: EmployeeRepository.EmployeeDimensions.page
   })
 
+  const initialValues = { id: null, name: '' }
+
   const { formik } = useForm({
     maxAccess,
-    initialValues: {
-      id: null,
-      name: ''
-    },
+    initialValues,
     validationSchema: yup.object({
       name: yup.string().required(),
       id: yup.number().min(1).max(999).required(),
@@ -63,7 +62,7 @@ export default function HRDimensionsForm({ labels, maxAccess, id }) {
   }, [])
 
   return (
-    <FormShell resourceId={ResourceIds.HRDimensions} form={formik} maxAccess={maxAccess} editMode={editMode} isCleared={false}>
+    <FormShell resourceId={ResourceIds.HRDimensions} form={formik} maxAccess={maxAccess} editMode={editMode} onClear={() => formik.resetForm({ values: initialValues  })}>
       <VertLayout>
         <Grow>
           <Grid container spacing={2}>
