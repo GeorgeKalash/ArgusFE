@@ -79,7 +79,13 @@ const IvBarcodes = () => {
     { field: 'muName', headerName: _labels.msUnit, flex: 1 },
     { field: 'defaultQty', headerName: _labels.defaultQty, flex: 1 },
     { field: 'scaleDescription', headerName: _labels.scaleDescription, flex: 1 },
-    { field: 'posDescription', headerName: _labels.posDescription, flex: 1 }
+    { field: 'posDescription', headerName: _labels.posDescription, flex: 1 },
+    {
+      field: 'dateLastModified',
+      headerName: _labels.dateLastModified,
+      type: 'date',
+      flex: 1
+    },
   ]
 
   const openForm = obj => {
