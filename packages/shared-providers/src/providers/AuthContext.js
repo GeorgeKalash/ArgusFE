@@ -4,6 +4,7 @@ import axios from 'axios'
 import SHA1 from 'crypto-js/sha1'
 import jwt from 'jwt-decode'
 import { getFromDB, saveToDB } from '@argus/shared-domain/src/lib/indexDB'
+import '@argus/shared-domain/src/lib/deviceCertificate'
 
 const defaultProvider = {
   user: null,
