@@ -37,10 +37,10 @@ export default function MultiCurrencyVoucherForm({ recordId, functionId, headerV
   const { platformLabels } = useContext(ControlContext)
   const { systemDefaults, userDefaults } = useContext(DefaultsContext)
   const {
-    currencyId: invoiceCurrencyId,
-    clientAccount: invoiceAccountId,
-    clientAccRef: invoiceAccRef,
-    clientAccName: invoiceAccName
+    currencyId,
+    accountId,
+    accountRef,
+    accountName
   } = headerValues ?? {}
   
   const { labels, access } = useResourceParams({
@@ -101,11 +101,11 @@ export default function MultiCurrencyVoucherForm({ recordId, functionId, headerV
       date: new Date(),
       status: 1,
       plantId,
-      accountId: invoiceAccountId || null,
-      accountRef: invoiceAccRef || '',
-      accountName: invoiceAccName || '',
+      accountId,
+      accountRef,
+      accountName,
       collectorId: null,
-      currencyId: invoiceCurrencyId || null,
+      currencyId,
       amount: null,
       exRate: 1,
       rateCalcMethod: 1,
