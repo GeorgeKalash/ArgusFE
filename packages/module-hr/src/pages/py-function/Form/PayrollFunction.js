@@ -12,6 +12,7 @@ import CustomTextField from '@argus/shared-ui/src/components/Inputs/CustomTextFi
 import { useInvalidate } from '@argus/shared-hooks/src/hooks/resource'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
 import { PayrollRepository } from '@argus/repositories/src/repositories/PayrollRepository'
+import CustomTextArea from '@argus/shared-ui/src/components/Inputs/CustomTextArea'
 
 export default function PayrollFunctionForm({ labels, maxAccess, recordId }) {
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -80,7 +81,7 @@ export default function PayrollFunctionForm({ labels, maxAccess, recordId }) {
               />
             </Grid>
             <Grid item xs={12}>
-              <CustomTextField
+              <CustomTextArea
                 name='formula'
                 label={labels.formula}
                 value={formik.values.formula}
