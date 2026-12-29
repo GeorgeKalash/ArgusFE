@@ -701,6 +701,7 @@ export const ResourceIds = {
   BalanceTransferPurchaseDTD: 31638,
   BalanceTransferSalesDTD: 31639,
   PayrollFunctions: 75120,
+  EmployeeVariable: 72110,
 
   // GL
   GLSalesInvoice: 51604,
