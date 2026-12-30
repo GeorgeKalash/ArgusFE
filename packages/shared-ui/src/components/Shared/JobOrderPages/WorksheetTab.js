@@ -22,6 +22,12 @@ export default function WorksheetTab({ store, maxAccess, labels, setRefetchJob }
 
   const columns = [
     {
+      field: 'seqNo',
+      headerName: labels.routingSequence,
+      flex: 1,
+      type: 'number'
+    },
+    {
       field: 'reference',
       headerName: labels.reference,
       flex: 1
@@ -31,17 +37,6 @@ export default function WorksheetTab({ store, maxAccess, labels, setRefetchJob }
       headerName: labels.date,
       flex: 1,
       type: 'date'
-    },
-    {
-      field: 'jobRef',
-      headerName: labels.jobRef,
-      flex: 1
-    },
-    {
-      field: 'seqNo',
-      headerName: labels.routingSequence,
-      flex: 1,
-      type: 'number'
     },
     {
       field: 'wcName',
@@ -74,6 +69,12 @@ export default function WorksheetTab({ store, maxAccess, labels, setRefetchJob }
     {
       field: 'wipPcs',
       headerName: labels.pcs,
+      flex: 1,
+      type: 'number'
+    },
+    {
+      field: 'joQty',
+      headerName: labels.jobQty,
       flex: 1,
       type: 'number'
     },

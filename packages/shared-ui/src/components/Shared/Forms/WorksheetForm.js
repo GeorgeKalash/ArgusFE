@@ -21,12 +21,12 @@ import CustomDateTimePicker from '@argus/shared-ui/src/components/Inputs/CustomD
 import { Fixed } from '@argus/shared-ui/src/components/Layouts/Fixed'
 import CustomTextArea from '@argus/shared-ui/src/components/Inputs/CustomTextArea'
 import { useDocumentType } from '@argus/shared-hooks/src/hooks/documentReferenceBehaviors'
-import { formatDateFromApi, formatDateToApi } from '@argus/shared-domain/src/lib/date-helper'
+import { formatDateFromApi, formatDateToApi, formatDateFromISO } from '@argus/shared-domain/src/lib/date-helper'
 import { SystemFunction } from '@argus/shared-domain/src/resources/SystemFunction'
 import DamageForm from '@argus/shared-ui/src/components/Shared/Forms/DamageForm'
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
-
 import { useRecordLock } from '@argus/shared-hooks/src/hooks/useRecordLock'
+
 export default function WorksheetForm({ labels, maxAccess: access, setStore, store, joInvalidate }) {
   const { platformLabels } = useContext(ControlContext)
   const { getRequest, postRequest } = useContext(RequestsContext)
@@ -136,10 +136,10 @@ export default function WorksheetForm({ labels, maxAccess: access, setStore, sto
           ...res?.record,
           date: formatDateFromApi(res?.record?.date),
           startTime: res?.record?.startTime
-            ? formatDateFromApi(res.record.startTime)
+            ? formatDateFromISO(res.record.startTime)
             : null,
           endTime: res?.record?.endTime
-            ? formatDateFromApi(res.record.endTime)
+            ? formatDateFromISO(res.record.endTime)
             : null,
           siteId: res2?.record?.siteId
         }
@@ -173,13 +173,11 @@ export default function WorksheetForm({ labels, maxAccess: access, setStore, sto
 
 
   const onPost = async () => {
+    const { endTime, startTime, ...rest } = formik.values
+
     const data = {
-      ...formik.values,
-      date: formatDateToApi(formik?.values?.date) || null,
-      startTime: formik.values.startTime
-        ? formatDateToApi(formik.values.startTime)
-        : null,
-      endTime: formatDateToApi(new Date())
+      ...rest,
+      date: formatDateToApi(rest?.date) || null
     }
     await postRequest({
       extension: ManufacturingRepository.Worksheet.post,
@@ -546,24 +544,6 @@ export default function WorksheetForm({ labels, maxAccess: access, setStore, sto
                         maxAccess={maxAccess}
                       />
                     </Grid>
-                    <Grid item xs={6}>
-                      <CustomNumberField
-                        name='seqNo'
-                        label={labels.routingSequence}
-                        value={formik.values.seqNo}
-                        readOnly
-                        maxAccess={maxAccess}
-                      />
-                    </Grid>
-                    <Grid item xs={6}>
-                      <CustomNumberField
-                        name='joQty'
-                        label={labels.joQty}
-                        value={formik.values.joQty}
-                        readOnly
-                        maxAccess={maxAccess}
-                      />
-                    </Grid>
                     <Grid item xs={12}>
                       <CustomNumberField
                         name='jobQty'
@@ -670,6 +650,15 @@ export default function WorksheetForm({ labels, maxAccess: access, setStore, sto
                       formik.setFieldValue('shiftId', newValue?.recordId || null)
                     }}
                     error={formik.touched.shiftId && Boolean(formik.errors.shiftId)}
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <CustomNumberField
+                    name='seqNo'
+                    label={labels.routingSequence}
+                    value={formik.values.seqNo}
+                    readOnly
+                    maxAccess={maxAccess}
                   />
                 </Grid>
               </Grid>
