@@ -83,7 +83,8 @@ const IvBarcodes = () => {
     {
       field: 'dateLastModified',
       headerName: _labels.dateLastModified,
-      type: 'date',
+      type: 'dateTime',
+      props: { useUTC: true },
       flex: 1
     },
   ]

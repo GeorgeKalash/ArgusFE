@@ -18,8 +18,8 @@ import CustomTextField from '@argus/shared-ui/src/components/Inputs/CustomTextFi
 import { useInvalidate } from '@argus/shared-hooks/src/hooks/resource'
 import { useBarcodeFieldBehaviours } from '@argus/shared-hooks/src/hooks/useBarcodeFieldBehaviours'
 import CustomCheckBox from '@argus/shared-ui/src/components/Inputs/CustomCheckBox'
-import CustomDatePicker from '@argus/shared-ui/src/components/Inputs/CustomDatePicker'
-import { formatDateFromApi } from '@argus/shared-domain/src/lib/date-helper'
+import CustomDateTimePicker from '@argus/shared-ui/src/components/Inputs/CustomDateTimePicker'
+import { formatDateFromISO } from '@argus/shared-domain/src/lib/date-helper'
 
 export default function BarcodesForm({ labels, access, store, recordId, msId, barcode, onSuccess }) {
   const { postRequest, getRequest } = useContext(RequestsContext)
@@ -101,7 +101,7 @@ export default function BarcodesForm({ labels, access, store, recordId, msId, ba
       barcodeId: res.record.recordId,
       recordId: res.record.recordId,
       dateLastModified: res.record.dateLastModified
-        ? formatDateFromApi(res.record.dateLastModified)
+        ? formatDateFromISO(res.record.dateLastModified)
         : null
     })
   }
@@ -202,7 +202,7 @@ export default function BarcodesForm({ labels, access, store, recordId, msId, ba
                 </Grid>
                 
                 <Grid item xs={12}>
-                  <CustomDatePicker
+                  <CustomDateTimePicker
                     name='dateLastModified'
                     label={labels?.dateLastModified}
                     value={formik.values.dateLastModified}

@@ -56,8 +56,7 @@ const SalesList = ({ store, labels, maxAccess, formikInitial, refreshItem }) => 
         muId: 0,
         valueType: '',
         value: null,
-        minPrice: null,
-        dateLastModified: null
+        minPrice: null
       }
     ]
   }
@@ -94,8 +93,7 @@ const SalesList = ({ store, labels, maxAccess, formikInitial, refreshItem }) => 
               ...item,
               itemId: recordId,
               muId: item.muId || 0,
-              priceType: item.priceType || 0,
-              dateLastModified: item?.dateLastModified ? formatDateToApi(item?.dateLastModified) : null
+              priceType: item.priceType || 0
             }))
         })
       })
@@ -115,10 +113,7 @@ const SalesList = ({ store, labels, maxAccess, formikInitial, refreshItem }) => 
         ...prev,
         salesTable: prices.map((item, index) => ({ 
           ...item, 
-          id: index + 1, 
-          dateLastModified: item.dateLastModified
-          ? formatDateFromApi(item.dateLastModified)
-          : null 
+          id: index + 1
         }))
       }))
     }
@@ -248,8 +243,8 @@ const SalesList = ({ store, labels, maxAccess, formikInitial, refreshItem }) => 
       }
     },
     {
-      component: 'date',
-      name: 'dateLastModified',
+      component: 'textfield',
+      name: 'strDateLastModified',
       label: labels.dateLastModified,
       props: {
         readOnly: true
