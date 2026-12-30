@@ -50,6 +50,11 @@ export const ResourceIds = {
   HRDimensions: 71115,
   HRDimensionValue: 71116,
   HRDimensionGroup: 71117,
+  SalaryBatch: 75115,
+  PayrollFormulas: 75119,
+  PayrollFunctions: 75120,
+  EmployeeVariable: 72110,
+  AttendancePeriod: 72111,
 
   // Authorization Dashboard
   PendingAuthorizationRequests: 60400,
@@ -701,8 +706,6 @@ export const ResourceIds = {
   CopyUser: 23303,
   BalanceTransferPurchaseDTD: 31638,
   BalanceTransferSalesDTD: 31639,
-  PayrollFunctions: 75120,
-  EmployeeVariable: 72110,
 
   // GL
   GLSalesInvoice: 51604,
@@ -780,8 +783,6 @@ export const ResourceIds = {
   MCRServiceBillReceived: 31621,
   MCRCashTransfers: 33605,
   MCRIncreaseDecreaseAdj: 33606,
-  SalaryBatch: 75115,
-  PayrollFormulas: 75119,
 
   // Address
   ADDBPMasterData: 21600,
