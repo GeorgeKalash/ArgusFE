@@ -18,33 +18,29 @@ const PosDefaultForm = ({ _labels, access }) => {
   const { platformLabels } = useContext(ControlContext)
   const { systemDefaults, updateSystemDefaults } = useContext(DefaultsContext)
 
-  const posItemPK = parseInt(systemDefaults?.list?.find(({ key }) => key === 'posItemPK')?.value)
-  const retailPlId = parseInt(systemDefaults?.list?.find(({ key }) => key === 'retail_plId')?.value)
+  const getDefaultValues = keys =>
+    (systemDefaults?.list || []).reduce((acc, { key, value }) => {
+      if (keys.includes(key)) acc[key] = parseInt(value, 10)
+      return acc
+    }, {})
 
   const { formik } = useForm({
     maxAccess: access,
-    initialValues: {
-      posItemPK,
-      retail_plId: retailPlId
-    },
+    initialValues: getDefaultValues(['posItemPK', 'retail_plId']),
     onSubmit: values => {
-      postPosDefault(values)
+      const data = Object.entries(values).map(([key, value]) =>
+        value == null ? { key } : { key, value }
+      )
+
+      postRequest({
+        extension: SystemRepository.Defaults.set,
+        record: JSON.stringify({ SysDefaults: data })
+      }).then(() => {
+        toast.success(platformLabels.Edited)
+        updateSystemDefaults(data)
+      })
     }
   })
-
-  const postPosDefault = obj => {
-    const data = Object.entries(obj).map(([key, value]) =>
-      value == null ? { key } : { key, value }
-    )
-
-    postRequest({
-      extension: SystemRepository.Defaults.set,
-      record: JSON.stringify({ SysDefaults: data })
-    }).then(res => {
-      if (res) toast.success(platformLabels.Edited)
-      updateSystemDefaults(data)
-    })
-  }
 
   return (
     <Form onSave={formik.handleSubmit} maxAccess={access}>
@@ -63,6 +59,7 @@ const PosDefaultForm = ({ _labels, access }) => {
                 onChange={(_, newValue) => {
                   formik.setFieldValue('posItemPK', newValue?.key || '')
                 }}
+                error={formik.touched.posItemPK && Boolean(formik.errors.posItemPK)}
               />
             </Grid>
             <Grid item xs={12}>
@@ -79,8 +76,9 @@ const PosDefaultForm = ({ _labels, access }) => {
                 values={formik.values}
                 maxAccess={access}
                 onChange={(_, newValue) => {
-                  formik.setFieldValue('retail_plId', newValue?.recordId || null)
+                  formik.setFieldValue('retail_plId', newValue?.recordId || '')
                 }}
+                error={formik.touched.retail_plId && Boolean(formik.errors.retail_plId)}
               />
             </Grid>
           </Grid>
