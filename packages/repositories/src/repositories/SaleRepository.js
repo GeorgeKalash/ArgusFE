@@ -65,6 +65,7 @@ export const SaleRepository = {
     graph: service + 'graph'
   },
   Sales: {
+    page: service + 'pagePR',
     qry: service + 'qryPR',
     get: service + 'getPR',
     set: service + 'setPR',
