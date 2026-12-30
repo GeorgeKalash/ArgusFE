@@ -60,5 +60,8 @@ export const ResourceRegistry = {
   ),
   [ResourceIds.FixingPurchases]: createResource(() =>
     import('@argus/shared-ui/src/components/Shared/Forms/FixingForm')
-  )
+  ),
+  [ResourceIds.Items]: createResource(() =>
+    import('@argus/shared-ui/src/components/Shared/ItemWindow')
+  ),
 }

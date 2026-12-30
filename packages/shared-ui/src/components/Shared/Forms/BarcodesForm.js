@@ -151,6 +151,17 @@ export default function BarcodesForm({ labels, access, store, recordId, msId, ba
                       { key: 'sku', value: 'SKU' },
                       { key: 'name', value: 'Name' }
                     ]}
+                    linkOpen={{
+                      resourceId: ResourceIds.Items,
+                      props: {
+                        obj: {
+                          recordId: formik.values.itemId,
+                          msId: formik.values.msId,
+                          dmgId: formik.values.dmgId
+                        }
+                      },
+                      nextToTitle: formik.values?.sku
+                    }}
                     onChange={(event, newValue) => {
                       formik.setFieldValue('itemId', newValue?.recordId)
                       formik.setFieldValue('itemName', newValue?.name)
@@ -159,6 +170,7 @@ export default function BarcodesForm({ labels, access, store, recordId, msId, ba
                       formik.setFieldValue('msId', newValue?.msId)
                       formik.setFieldValue('scaleDescription', newValue?.name)
                       formik.setFieldValue('posDescription', newValue?.name)
+                      formik.setFieldValue('dmgId', newValue?.dmgId)
                     }}
                     maxAccess={access}
                     required
