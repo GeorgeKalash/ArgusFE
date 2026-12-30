@@ -32,8 +32,7 @@ export default function PeriodsForm({ labels, maxAccess, recordId, seqNo, window
       accumulation: '',
       maxAmount: 0,
       carryOver: null,
-      carryOverMax: null,
-      accrualActivation: null
+      carryOverMax: null
     },
     validateOnChange: true,
     validationSchema: yup.object({
@@ -42,7 +41,6 @@ export default function PeriodsForm({ labels, maxAccess, recordId, seqNo, window
       amount: yup.number().required(),
       accumulation: yup.number().required(),
       carryOver: yup.number().required(),
-      accrualActivation: yup.number().required(),
       carryOverMax: yup.number().when('carryOver', {
         is: value => value != 1 && value != 3,
         then: schema => schema.required(),
@@ -246,26 +244,6 @@ export default function PeriodsForm({ labels, maxAccess, recordId, seqNo, window
           </Grid>
           <Grid item xs={3}>
             <Typography variant='body2'>{labels.hoursPerYear}</Typography>
-          </Grid>
-        </Grid>
-        <Grid container spacing={2} alignItems='center' paddingTop={2}>
-          <Grid item xs={3}>
-            <Typography variant='body2'>{labels.accrualActivation}</Typography>
-          </Grid>
-          <Grid item xs={6}>
-            <ResourceComboBox
-              datasetId={DataSets.ACCRUAL_ACTIVATION}
-              name='accrualActivation'
-              values={formik.values}
-              valueField='key'
-              displayField='value'
-              required
-              maxAccess={maxAccess}
-              onChange={(event, newValue) => {
-                formik.setFieldValue('accrualActivation', newValue?.key || null)
-              }}
-              error={formik.touched.accrualActivation && Boolean(formik.errors.accrualActivation)}
-            />
           </Grid>
         </Grid>
       </Grid>

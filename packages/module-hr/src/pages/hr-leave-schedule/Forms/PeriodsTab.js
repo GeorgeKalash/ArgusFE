@@ -1,5 +1,6 @@
 import { useContext } from 'react'
 import Table from '@argus/shared-ui/src/components/Shared/Table'
+import toast from 'react-hot-toast'
 import GridToolbar from '@argus/shared-ui/src/components/Shared/GridToolbar'
 import { RequestsContext } from '@argus/shared-providers/src/providers/RequestsContext'
 import { ResourceIds } from '@argus/shared-domain/src/resources/ResourceIds'
@@ -10,11 +11,13 @@ import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { LeaveManagementRepository } from '@argus/repositories/src/repositories/LeaveManagementRepository'
 import PeriodsForm from './PeriodsForm'
 import { useWindow } from '@argus/shared-providers/src/providers/windows'
+import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
 
 const PeriodsTab = ({ store, labels, maxAccess, window }) => {
   const { getRequest, postRequest } = useContext(RequestsContext)
   const { recordId } = store
   const { stack } = useWindow()
+  const { platformLabels } = useContext(ControlContext)
 
   async function fetchGridData() {
     return await getRequest({
@@ -37,11 +40,6 @@ const PeriodsTab = ({ store, labels, maxAccess, window }) => {
     {
       field: 'startAt',
       headerName: labels.startAt,
-      flex: 1
-    },
-    {
-      field: 'activationName',
-      headerName: labels.activationName,
       flex: 1
     },
     {
