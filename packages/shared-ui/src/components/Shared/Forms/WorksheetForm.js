@@ -136,7 +136,7 @@ export default function WorksheetForm({ labels, maxAccess: access, setStore, sto
           ...res?.record,
           date: formatDateFromApi(res?.record?.date),
           startTime: res?.record?.startTime
-            ? formatDateFromApi(res.record.startTime)
+            ? formatDateFromISO(res.record.startTime)
             : null,
           endTime: res?.record?.endTime
             ? formatDateFromISO(res.record.endTime)
@@ -173,14 +173,11 @@ export default function WorksheetForm({ labels, maxAccess: access, setStore, sto
 
 
   const onPost = async () => {
-    const { endTime, ...rest } = formik.values
+    const { endTime, startTime, ...rest } = formik.values
 
     const data = {
       ...rest,
-      date: formatDateToApi(rest?.date) || null,
-      startTime: rest.startTime
-        ? formatDateToApi(rest.startTime)
-        : null
+      date: formatDateToApi(rest?.date) || null
     }
     await postRequest({
       extension: ManufacturingRepository.Worksheet.post,
