@@ -532,7 +532,7 @@ const ProfileForm = ({ labels, maxAccess, setStore, store, imageUploadRef, getDa
                 <Grid item xs={12}>
                   <ResourceComboBox
                     name='payrollNotification'
-                    label={labels.notificationStatus}
+                    label={labels.notificationType}
                     datasetId={DataSets.PAYROLL_NOTIFICATION_STATUS}
                     values={formik.values}
                     valueField='key'
