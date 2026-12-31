@@ -233,6 +233,7 @@ export default function SaleTransactionForm({
           itemName: '',
           seqNo: 1,
           siteId: null,
+          posFlags: null,
           muId: null,
           qty: 0,
           defaultQty: null,
@@ -544,6 +545,7 @@ export default function SaleTransactionForm({
     result = {
       ...result,
       qty: ItemConvertPrice?.qty ?? newRow?.defaultQty ?? 0,
+      posFlags: ItemConvertPrice?.posFlags ?? null,
       decimals: measurementSchedule?.decimals,
       isMetal,
       metalId,
