@@ -82,7 +82,7 @@ const SalesPriceList = () => {
     {
       field: 'muName',
       headerName: labels.muName,
-      flex: 1
+      flex: 0.7
     },
     {
       field: 'ptName',
@@ -102,7 +102,7 @@ const SalesPriceList = () => {
     {
       field: 'value',
       headerName: labels.value,
-      flex: 1,
+      flex: 0.7,
       type: 'number'
     },
     {
@@ -137,6 +137,7 @@ const SalesPriceList = () => {
       props: {
         labels,
         record,
+        recordId: record?.recordId || null,
         maxAccess: access
       },
       width: 600,
@@ -160,6 +161,7 @@ const SalesPriceList = () => {
                   displayField='name'
                   valueShow='sku'
                   form={formik}
+                  displayFieldWidth={2}
                   secondValueShow='itemName'
                   columnsInDropDown={[
                     { key: 'sku', value: 'SKU' },

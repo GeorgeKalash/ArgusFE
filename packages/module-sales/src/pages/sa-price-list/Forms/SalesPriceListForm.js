@@ -20,7 +20,7 @@ import { DataSets } from '@argus/shared-domain/src/resources/DataSets'
 import CustomDateTimePicker from '@argus/shared-ui/src/components/Inputs/CustomDateTimePicker'
 import { formatDateFromISO } from '@argus/shared-domain/src/lib/date-helper'
 
-const SalesPriceListForm = ({ labels, maxAccess, record }) => {
+const SalesPriceListForm = ({ labels, maxAccess, recordId, record }) => {
   const { postRequest, getRequest } = useContext(RequestsContext)
   const { platformLabels } = useContext(ControlContext)
 
@@ -28,22 +28,35 @@ const SalesPriceListForm = ({ labels, maxAccess, record }) => {
     endpointId: SaleRepository.Sales.page
   })
 
+  async function refetchForm(obj) {
+    const res = await getRequest({
+          extension: SaleRepository.Sales.get,
+          parameters: `_itemId=${obj.itemId}&_currencyId=${obj.currencyId}&_plId=${obj.plId}&_muId=${obj.muId}`
+        })
+
+        res.record && formik.setValues({
+          ...res.record,
+          dateLastModified: res.record.dateLastModified
+            ? formatDateFromISO(res.record.dateLastModified)
+            : null
+        })
+  }
+
   const { formik } = useForm({
     maxAccess,
     initialValues: {
-      recordId: null,
+      recordId,
       sku: '',
       itemId: null,
       itemName: '',
       muId: null,
       currencyId: null,
       plId: null,
-      priceType: null,
+      priceType: '',
       valueType: '',
       value: null,
       minPrice: null
     },
-    validateOnChange: true,
     validationSchema: yup.object({
       itemId: yup.number().required(),
       currencyId: yup.number().required(),
@@ -63,27 +76,17 @@ const SalesPriceListForm = ({ labels, maxAccess, record }) => {
         toast.success(platformLabels.Added)
         formik.setFieldValue('recordId', res.recordId)
       } else toast.success(platformLabels.Edited)
-
+      refetchForm(obj)
       invalidate()
     }
   })
 
-  const editMode = !!(record?.recordId || formik?.values?.recordId)
+  const editMode = !!formik?.values?.recordId
 
   useEffect(() => {
     ;(async function () {
-      if (editMode) {
-        const res = await getRequest({
-          extension: SaleRepository.Sales.get,
-          parameters: `_itemId=${record.itemId}&_currencyId=${record.currencyId}&_plId=${record.plId}&_muId=${record.muId}`
-        })
-
-        res.record && formik.setValues({
-          ...res.record,
-          dateLastModified: res.record.dateLastModified
-            ? formatDateFromISO(res.record.dateLastModified)
-            : null
-        })
+      if (recordId) {
+        refetchForm(record)
       }
     })()
   }, [])
@@ -105,6 +108,7 @@ const SalesPriceListForm = ({ labels, maxAccess, record }) => {
                 secondValueShow='itemName'
                 form={formik}
                 required
+                displayFieldWidth={2}
                 columnsInDropDown={[
                   { key: 'sku', value: 'SKU' },
                   { key: 'name', value: 'Name' }
@@ -194,7 +198,7 @@ const SalesPriceListForm = ({ labels, maxAccess, record }) => {
                 values={formik.values}
                 maxAccess={maxAccess}
                 onChange={(_, newValue) => {
-                  formik.setFieldValue('priceType', newValue?.key || null)
+                  formik.setFieldValue('priceType', newValue?.key || '')
                 }}
                 error={formik.touched.priceType && Boolean(formik.errors.priceType)}
               />
@@ -210,7 +214,7 @@ const SalesPriceListForm = ({ labels, maxAccess, record }) => {
                 values={formik.values}
                 maxAccess={maxAccess}
                 onChange={(_, newValue) => {
-                  formik.setFieldValue('valueType', newValue?.key || null)
+                  formik.setFieldValue('valueType', newValue?.key || '')
                 }}
                 error={formik.touched.valueType && Boolean(formik.errors.valueType)}
               />
