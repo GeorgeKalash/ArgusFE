@@ -76,9 +76,12 @@ const BarcodeForm = ({ store, labels }) => {
     refetch,
     paginationParameters
   } = useResourceQuery({
-    queryFn: fetchGridData,
     enabled: !!recordId,
     endpointId: InventoryRepository.Barcodes.page,
+    filter: {
+      filterFn: fetchGridData,
+      default: { itemId: recordId }
+    },
     datasetId: ResourceIds.Barcodes,
     search: {
       endpointId: InventoryRepository.Barcodes.snapshot,

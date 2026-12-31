@@ -151,6 +151,15 @@ export default function BarcodesForm({ labels, access, store, recordId, msId, ba
                       { key: 'sku', value: 'SKU' },
                       { key: 'name', value: 'Name' }
                     ]}
+                    linkOpen={{
+                      resourceId: ResourceIds.Items,
+                      props: {
+                        obj: {
+                          recordId: formik.values.itemId
+                        }
+                      },
+                      nextToTitle: formik.values?.sku
+                    }}
                     onChange={(event, newValue) => {
                       formik.setFieldValue('itemId', newValue?.recordId)
                       formik.setFieldValue('itemName', newValue?.name)
