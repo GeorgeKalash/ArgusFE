@@ -62,6 +62,9 @@ export function DataGrid({
   const highlightRef = useRef(highlightRow)
   highlightRef.current = highlightRow
 
+  const onRowLeaveRef = useRef(onRowLeave)
+  onRowLeaveRef.current = onRowLeave
+
   const rowClassRules = useMemo(
     () => ({
       'highlighted-row': params => !!highlightRef.current?.condition?.(params.data)
@@ -332,11 +335,33 @@ export function DataGrid({
       if (!target) return
       if (isInsidePopup(target)) return
 
+      const [cell] = gridApiRef.current?.getEditingCells() || []
+
+      if (cell) {
+        const clickedRow = target.closest('.ag-row')
+        const clickedRowIndex = clickedRow
+          ? Number(clickedRow.getAttribute('row-index'))
+          : null
+
+        if (!clickedRow || clickedRowIndex !== cell.rowIndex) {
+          const node = gridApiRef.current.getDisplayedRowAtIndex(cell.rowIndex)
+
+          commitIfEditing()
+
+          setTimeout(() => {
+            onRowLeaveRef.current?.(node?.data)
+          }, 100)
+        }
+      }
+
       const pressedButton = target.closest(BUTTON_SELECTOR)
 
       if (gridApiRef.current?.getEditingCells()?.length == 0) return
-    if (!pressedButton || pressedButton.closest(POPUP_PORTAL_SELECTOR)) return
+
+      if (!pressedButton || pressedButton.closest(POPUP_PORTAL_SELECTOR)) return
+
       if (isInsideAgGridUX(pressedButton, e)) return
+
       if (gridApiRef.current?.getEditingCells()?.length > 0) {
         commitIfEditing()
       }

@@ -1230,35 +1230,13 @@ export default function SaleTransactionForm({
       }
     })
   }
-  
-  const getClientAccount = async () => {
-    const clientId = formik.values?.header?.clientId
-
-    if (!clientId) return null
-
-    const { record } = await getRequest({
-      extension: SaleRepository.Client.get,
-      parameters: `_recordId=${clientId}`
-    })
-
-    return record
-  }
 
   const MultiCurrencyVoucher = async () => {
-    const account = await getClientAccount()
-    const header = formik.values?.header ?? {}
-
     stack({
       Component: MultiCurrencyVoucherForm,
       props: {
-        recordId: null,
         functionId: SystemFunction.MultiCurrencyVoucherReceipt,
-        headerValues: {
-          ...header,
-          clientAccount: account?.accountId,
-          clientAccRef: account?.accountRef,
-          clientAccName: account?.accountName
-        }
+        headerValues:  formik.values?.header ?? {}
       }
     })
   }
@@ -1554,6 +1532,8 @@ export default function SaleTransactionForm({
         billAddress: res?.address,
         creditLimit: accountLimit?.limit ?? 0,
         accountId: clientObject?.accountId,
+        accountRef: clientObject?.accountRef,
+        accountName: clientObject?.accountName,
         balance: res?.accountBalance?.balance,
         contactId: null,
         vatNumber: clientObject?.vatNumber || ''
