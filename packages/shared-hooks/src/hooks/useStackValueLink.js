@@ -45,7 +45,8 @@ export const useStackValueLink = ({ linkOpen, inputElRef, textMeasureRef, cacheO
 
       stack({
         Component,
-        props: { ...(linkOpen?.props || {}) }
+        props: { ...(linkOpen?.props || {}) },
+        ...(linkOpen?.nextToTitle && { nextToTitle: linkOpen.nextToTitle })
       })
 
       return true

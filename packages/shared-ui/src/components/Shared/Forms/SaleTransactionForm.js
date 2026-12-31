@@ -71,6 +71,7 @@ import { useStackValueLink } from '@argus/shared-hooks/src/hooks/useStackValueLi
 import { useRecordLock } from '@argus/shared-hooks/src/hooks/useRecordLock'
 import BarcodesTable from '@argus/shared-ui/src/components/Shared/BarcodesTable'
 import ItemSellingHistory from '@argus/shared-ui/src/components/Shared/ItemSellingHistory'
+import ItemWindow from '@argus/shared-ui/src/components/Shared/ItemWindow'
 import MultiCurrencyVoucherForm from '../MultiCurrencyVoucherForm'
 import { SystemChecks } from '@argus/shared-domain/src/resources/SystemChecks'
 
@@ -721,6 +722,19 @@ export default function SaleTransactionForm({
           { key: 'name', value: 'Item Name' }
         ],
         displayFieldWidth: 5
+      },
+      link: {
+        enabled: true,
+        popup: row =>
+          stack({
+            Component: ItemWindow,
+            props: {
+              obj: {
+                recordId: row.itemId
+              }
+            },
+            nextToTitle: row?.sku
+          })
       },
       async onChange({ row: { update, newRow } }) {
         if (!newRow.itemId) return
