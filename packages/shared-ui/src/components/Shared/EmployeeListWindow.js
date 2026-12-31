@@ -10,7 +10,6 @@ import { RequestsContext } from '@argus/shared-providers/src/providers/RequestsC
 import { formatDateMDY } from '@argus/shared-domain/src/lib/date-helper'
 import ProfileForm from '@argus/shared-ui/src/components/Shared/EmployeePages/ProfileForm'
 import JobTab from '@argus/shared-ui/src/components/Shared/EmployeePages/JobTab'
-import LeavesTab from '@argus/shared-ui/src/components/Shared/EmployeePages/LeavesTab'
 import HiringTab from '@argus/shared-ui/src/components/Shared/EmployeePages/HiringTab'
 import SkillsTab from '@argus/shared-ui/src/components/Shared/EmployeePages/SkillsTab'
 import useResourceParams from '@argus/shared-hooks/src/hooks/useResourceParams'
@@ -32,7 +31,6 @@ export default function EmployeeListWindow ({ recordId, employeeStatus, onSucces
   const tabs = [
     { label: labels.Profile },
     { label: labels.Job, disabled: !store.recordId },
-    { label: labels.Leaves, disabled: !store.recordId },
     { label: labels.Hiring, disabled: !store.recordId },
     { label: labels.Files, disabled: !store.recordId },
     { label: labels.Skills, disabled: !store.recordId },
@@ -116,10 +114,6 @@ export default function EmployeeListWindow ({ recordId, employeeStatus, onSucces
 
         <CustomTabPanel index={1} value={activeTab} maxAccess={maxAccess}>
           <JobTab store={store} labels={labels} maxAccess={maxAccess} isActive={store.isActive} />
-        </CustomTabPanel>
-
-        <CustomTabPanel index={2} value={activeTab} maxAccess={maxAccess}>
-          <LeavesTab store={store} labels={labels} maxAccess={maxAccess} isActive={store.isActive} />
         </CustomTabPanel>
 
         <CustomTabPanel index={3} value={activeTab} maxAccess={maxAccess}>
