@@ -93,7 +93,7 @@ const AttSettings = () => {
     validationSchema: yup.object().shape({
       prevDayTVTime: yup.number().min(7).max(15).nullable(),
       minPunchInterval: yup.number().min(5).max(15).nullable(),
-      maxTAFSGenerateTime: yup.number().min(0).max(16).nullable()
+      maxTAFSGenerateTime: yup.number().min(0).max(20).nullable()
     }),
     onSubmit: async obj => {
       const readOnlyFields = ['lastGenFSDayId', 'lastReceivedPunch', 'lastProcessedPunch', 'lastGenTATV']
