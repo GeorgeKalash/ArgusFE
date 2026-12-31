@@ -109,6 +109,7 @@ export const TimeAttendanceRepository = {
   },
   Variable: {
     page: service + 'pageVAR',
+    qry: service + 'qryVAR',
     get: service + 'getVAR',
     set: service + 'setVAR',
     del: service + 'delVAR',
