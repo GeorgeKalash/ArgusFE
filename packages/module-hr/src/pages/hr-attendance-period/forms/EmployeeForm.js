@@ -8,6 +8,7 @@ import { VertLayout } from '@argus/shared-ui/src/components/Layouts/VertLayout'
 import { Grow } from '@argus/shared-ui/src/components/Layouts/Grow'
 import { Fixed } from '@argus/shared-ui/src/components/Layouts/Fixed'
 import { ResourceLookup } from '@argus/shared-ui/src/components/Shared/ResourceLookup'
+import ResourceComboBox from '@argus/shared-ui/src/components/Shared/ResourceComboBox'
 import CustomButton from '@argus/shared-ui/src/components/Inputs/CustomButton'
 import { RequestsContext } from '@argus/shared-providers/src/providers/RequestsContext'
 import { ControlContext } from '@argus/shared-providers/src/providers/ControlContext'
@@ -24,7 +25,7 @@ export default function EmployeeForm({ labels, maxAccess, store }) {
   const conditions = {
     employeeRef: row => row?.employeeRef,
     variable: row => row?.variable,
-    units: row => row?.units
+    units: row => row?.units || row?.units === 0
   }
   const { schema, requiredFields } = createConditionalSchema(conditions, true, maxAccess, 'items')
 
@@ -32,6 +33,7 @@ export default function EmployeeForm({ labels, maxAccess, store }) {
     employeeId: null,
     employeeRef: '',
     employeeName: '',
+    variable: null,
     items: [{ id: 1, employeeId: null, employeeRef: null, variable: null, units: null }]
    }
 
@@ -62,13 +64,15 @@ export default function EmployeeForm({ labels, maxAccess, store }) {
       })
 
       const items = res?.list?.map((item, index) => ({ ...item, id: index + 1 }))
-      formik.setFieldValue('items', items?.length ? items : formik.initialValues.items)
+      formik.setFieldValue('items', items?.length ? items : initialValues.items)
     })()
   }, [fiscalYear, periodId])
 
-  const { employeeId, employeeRef, employeeName, departmentName, branchName, items } = formik.values
+  const { employeeId, employeeRef, employeeName, departmentName, branchName, variable, items } = formik.values
   const nextId = rows => Math.max(0, ...rows.map(row => row.id || 0)) + 1
-  const isVisible = row => !employeeId || !row.employeeId || row.employeeId === employeeId
+  const isVisible = row =>
+    (!employeeId || !row.employeeId || row.employeeId === employeeId) &&
+    (!variable || !row.variable || row.variable === variable)
   const visibleItems = items.filter(isVisible)
   const gridItems = visibleItems.length ? visibleItems : initialValues.items
 
@@ -80,34 +84,59 @@ export default function EmployeeForm({ labels, maxAccess, store }) {
     formik.setFieldValue('items', [...hidden, ...changed])
   }
 
-  const onGenerate = async () => {
-    if (!employeeId) return
+  const addRows = newRows => {
+    const rows = items.filter(row => row.employeeId || row.variable || row.units || row.units === 0)
+    let id = nextId(rows)
 
+    if (newRows.length) formik.setFieldValue('items', [...rows, ...newRows.map(row => ({ ...row, id: id++, units: 0 }))])
+  }
+
+  const generateEmployees = async () => {
+    const res = await getRequest({
+      extension: EmployeeRepository.Employee.qry,
+      parameters: `_params=`
+    })
+
+    const present = new Set(items.filter(row => row.variable === variable).map(row => row.employeeId))
+
+    addRows(
+      (res?.list || [])
+        .filter(employee => employee.activeStatus == 1 && !present.has(employee.recordId))
+        .map(employee => ({
+          employeeId: employee.recordId,
+          employeeRef: employee.reference,
+          employeeName: employee.fullName,
+          departmentName: employee.departmentName,
+          branchName: employee.branchName,
+          variable
+        }))
+    )
+  }
+
+  const generateVariables = async () => {
     const res = await getRequest({
       extension: TimeAttendanceRepository.Variable.qry,
       parameters: ``
     })
 
-    const rows = items.filter(row => row.employeeId || row.variable || row.units || row.units == 0)
-    const existing = new Set(rows.filter(row => row.employeeId === employeeId).map(row => row.variable))
-    let id = nextId(rows)
+    const present = new Set(items.filter(row => row.employeeId === employeeId).map(row => row.variable))
 
-    const missing = (res?.list || [])
-      .filter(item => !existing.has(item.variable))
-      .map(item => ({
-        id: id++,
-        employeeId,
-        employeeRef,
-        employeeName,
-        departmentName,
-        branchName,
-        variable: item.variable,
-        variableName: item.name,
-        units: 0
-      }))
-
-    if (missing.length) formik.setFieldValue('items', [...rows, ...missing])
+    addRows(
+      (res?.list || [])
+        .filter(item => !present.has(item.variable))
+        .map(item => ({
+          employeeId,
+          employeeRef,
+          employeeName,
+          departmentName,
+          branchName,
+          variable: item.variable,
+          variableName: item.name
+        }))
+    )
   }
+
+  const onGenerate = () => (variable ? generateEmployees() : generateVariables())
 
   const columns = [
     {
@@ -192,7 +221,7 @@ export default function EmployeeForm({ labels, maxAccess, store }) {
       <VertLayout>
         <Fixed>
           <Grid container spacing={2}>
-            <Grid item xs={8}>
+            <Grid item xs={6}>
               <ResourceLookup
                 endpointId={EmployeeRepository.Employee.snapshot}
                 parameters={{ _branchId: 0 }}
@@ -216,11 +245,44 @@ export default function EmployeeForm({ labels, maxAccess, store }) {
                   formik.setFieldValue('employeeName', newValue?.fullName ?? '')
                   formik.setFieldValue('departmentName', newValue?.departmentName ?? '')
                   formik.setFieldValue('branchName', newValue?.branchName ?? '')
+                  if (newValue) formik.setFieldValue('variable', null)
+                }}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <ResourceComboBox
+                endpointId={TimeAttendanceRepository.Variable.qry}
+                name='variable'
+                label={labels.variable}
+                valueField='variable'
+                displayField={['variable', 'name']}
+                columnsInDropDown={[
+                  { key: 'variable', value: 'Variable' },
+                  { key: 'name', value: 'Name' }
+                ]}
+                values={formik.values}
+                maxAccess={maxAccess}
+                readOnly={isPosted}
+                displayFieldWidth={2}
+                onChange={(_, newValue) => {
+                  formik.setFieldValue('variable', newValue?.variable ?? null)
+
+                  if (newValue) {
+                    formik.setFieldValue('employeeId', null)
+                    formik.setFieldValue('employeeRef', '')
+                    formik.setFieldValue('employeeName', '')
+                    formik.setFieldValue('departmentName', '')
+                    formik.setFieldValue('branchName', '')
+                  }
                 }}
               />
             </Grid>
             <Grid item xs={2}>
-              <CustomButton onClick={onGenerate} label={platformLabels.Generate} disabled={!employeeId} />
+              <CustomButton
+                onClick={onGenerate}
+                label={platformLabels.Generate}
+                disabled={isPosted || (!employeeId && !variable)}
+              />
             </Grid>
           </Grid>
         </Fixed>

@@ -66,7 +66,7 @@ export default function AttendancePeriod() {
         obj,
         recordId: obj ? `${obj.fiscalYear}${String(obj.periodId).padStart(2, '0')}` : null
       },
-      width: 800,
+      width: 900,
       height: 500,
       title: labels.attendancePeriod
     })
